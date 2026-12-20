@@ -1,0 +1,104 @@
+# ============================================================
+# تنظیمات دستیار FeneFX — «تنها نقطه‌ی ویرایش»
+# هر چیزی که تغییر می‌کند (نماد، ساعت، ریسک، حالت اجرا) فقط اینجا عوض شود.
+# قواعد معاملاتی در rulebook/ هستند؛ اینجا فقط پارامترها هست.
+# ============================================================
+version: v0
+updated: 2026-12-20
+
+# ---------- حالت اجرا ----------
+run:
+  mode: demo_signal          # demo_signal | semi_auto | auto   (تغییر فقط با تصمیم کاربر)
+  demo_min_weeks: 4          # حداقل مدت دمو قبل از ارتقا
+  promote_criteria:          # شرط ارتقا از دمو (پیشنهادی؛ قابل ویرایش)
+    min_trades: 30
+    max_rule_violations: 0
+    journal_complete_pct: 100
+  news_strategy: off
+  hedge: off
+  no_stop_exit: off
+
+# ---------- زمان ----------
+time:
+  user_timezone: "Asia/Tehran"        # UTC+03:30 ثابت (بدون ساعت تابستانی؛ ایران از ۱۴۰۱ DST را حذف کرده)
+  user_utc_offset: "+03:30"
+  # ساعت‌های دوره «ساعت سرور بروکر» هستند. فرض تحلیل: بروکر استاندارد GMT+2 زمستان / GMT+3 تابستان (هم‌زمان با DST آمریکا).
+  # شاهد: 16:30 = بازشدن بورس آمریکا (9:30 ET) و 23:00 = بسته‌شدن (16:00 ET) در GMT+2.
+  broker_utc_offset_winter: "+02:00"
+  broker_utc_offset_summer: "+03:00"
+  us_dst: {start: "second Sunday of March", end: "first Sunday of November"}
+  # اختلاف تهران–بروکر: زمستان +1:30 ، تابستان +0:30
+  note: "با بروکر واقعی باید offset را تأیید کرد (ساعت سرور را از Market Watch بخوان)؛ ۲–۳ هفته در سال (اختلاف تغییر ساعت اروپا و آمریکا) سشن‌ها ۱ ساعت جابه‌جا می‌شوند."
+
+# ---------- سشن‌ها (برای ACD و قاعده‌ی ۴۰ دقیقه اول) ----------
+sessions:
+  opening_range_minutes: 40
+  broker_time:               # همان اعداد دوره
+    asia:   {start: "04:00", end: "12:00"}
+    europe: {start: "10:00", end: "18:30"}
+    us:     {start: "16:30", end: "23:00"}   # گزینه‌ی دیگر دوره: 19:30 → نیاز به تأیید (باز)
+  tehran_time_winter:        # تقریباً ۱ نوامبر تا ~۱۴ مارس (زمستان آمریکا؛ بروکر GMT+2)
+    asia:   {start: "05:30", end: "13:30"}
+    europe: {start: "11:30", end: "20:00"}
+    us:     {start: "18:00", end: "00:30"}
+  tehran_time_summer:        # ~۱۴ مارس تا ~۱ نوامبر (بروکر GMT+3)
+    asia:   {start: "04:30", end: "12:30"}
+    europe: {start: "10:30", end: "19:00"}
+    us:     {start: "17:00", end: "23:30"}
+  # تهران ← ثابت؛ پس همیشه از جدول بالا بر اساس فصل آمریکا استفاده شود.
+
+# ---------- نمادها (برای افزودن/حذف فقط یک بلوک اضافه/حذف شود) ----------
+symbols:
+  - name: XAUUSD
+    enabled: true
+    market: "24/5"                 # تعطیل آخر هفته
+    use_sessions: true
+    contract_size: 100             # اونس در هر لات استاندارد (توسط بروکر تأیید شود)
+    pip_value_note: "ارزش واقعی پیپ را از بروکر/MT بخوان؛ حدس نزن"
+    spread_limit: null             # TODO بعد از انتخاب بروکر
+    news_blackout_min: 10
+  - name: BTCUSD
+    enabled: true
+    market: "24/7"                 # بسته به بروکر ممکن است آخر هفته نقدینگی کم/اسپرد بالا
+    use_sessions: false            # سشن‌های ACD برای کریپتو معنی ندارد → ACD برای BTC خاموش تا تصمیم کاربر
+    day_boundary: "00:00 UTC"      # TODO تأیید کاربر (مرز روز/هفته برای لیمیت‌ها و کندل روزانه)
+    contract_size: null            # TODO بروکر
+    spread_limit: null
+    news_blackout_min: 10
+max_symbols_year_one_note: "دوره سال اول فقط یک نماد را توصیه می‌کند؛ هر دو فعال‌اند ولی لیمیت ریسک مشترک است (پایین)"
+
+# ---------- ریسک (از RULEBOOK_B؛ مشترک میان همه‌ی نمادها) ----------
+risk:
+  default_class: normal      # تا وقتی پلن اکسل نیامده
+  position_risk_pct: {high_risk: 0.5, normal: 1.0, ideal: 1.5}
+  absolute_cap_pct: 2.0
+  limits: {daily_pct: 5, weekly_pct: 10, drawdown_pct: 15}
+  max_open_positions: 4
+  min_rr_tp1: 1.0
+  shared_across_symbols: true   # ریسک کل XAU+BTC با هم حساب شود
+
+# ---------- پلن مکتوب (اکسل مدرس) ----------
+plan:
+  excel_received: false      # کاربر فایل را می‌فرستد
+  score_weights: null        # پس از دریافت فایل پر شود
+  class_thresholds: null
+
+# ---------- پلتفرم ----------
+platform:
+  status: "pending_user_choice"   # توصیه در گزارش چت؛ پس از انتخاب پر شود
+  recommendation: "MT5 (دمو) برای داده/اجرا؛ MT4 فقط در صورت نیاز به ACD دوره"
+  broker: null
+  account_type: demo
+  vpn_required_note: "برای بروکرهای خارجی معمولاً لازم است؛ مسئولیت قانونی با کاربر"
+
+# ---------- ژورنال ----------
+journal:
+  path: "course_output/journal/"
+  required: true             # بدون ثبت ژورنال، معامله‌ی بعدی مجاز نیست (حتی در دمو)
+  spec: "journal/JOURNAL_SPEC.md"
+
+# ---------- منابع دانش ----------
+knowledge:
+  priority: [rulebook, summaries, all_sessions, frames]
+  glossary: "GLOSSARY_corrections.md"
+  outside_knowledge: "only_if_user_asks_and_labeled"

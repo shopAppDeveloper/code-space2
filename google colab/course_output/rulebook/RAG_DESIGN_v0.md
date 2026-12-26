@@ -8,6 +8,7 @@ version: v0
 1. **رول‌بوک** (A، B، D): خرد شده به ردیف قاعده؛ بالاترین وزن.
 2. **خلاصه‌ی جلسه‌ها** (`summaries/NN.md`): هر ردیف جدول قاعده/مفهوم یک chunk؛ metadata: session، id، timestamp.
 3. **متن کامل** (`all_sessions.md`): پاراگراف‌های `[HH:MM:SS]` (هر ~۳۰۰–۶۰۰ توکن، overlap ۱ پاراگراف)؛ metadata: session، timestamp. پایین‌ترین وزن؛ برای شاهد/نقل مستقیم.
+3b. **یادداشت‌های جزوه** (`handouts/notes_book2/*.md`، `RULEBOOK_E`): `source=handout`, `trust=medium`؛ نمودارها `source=handout_chart`. در تضاد، ویدیو و رول‌بوک برنده‌اند؛ هر عدد از جزوه با برچسب «ادعای مدرس» نقل شود. املای large-v3 و Taraneh هر دو در اصطلاح‌نامه (`GLOSSARY_corrections.md`) برای بازیابی نرمال شوند (استاب/استاپ، ماجور/ماژور، ایتیار/ATR، تیپی/TP).
 4. (بعداً) **فریم‌ها**: تصاویر + کپشن/OCR از اجرای large-v3؛ metadata session، time.
 
 ## chunking

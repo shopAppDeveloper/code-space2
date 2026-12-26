@@ -67,6 +67,13 @@ symbols:
     news_blackout_min: 10
 max_symbols_year_one_note: "دوره سال اول فقط یک نماد را توصیه می‌کند؛ هر دو فعال‌اند ولی لیمیت ریسک مشترک است (پایین)"
 
+# ---------- تجربه‌ی معامله‌گر (RULEBOOK_E ردیف ۱) ----------
+experience:
+  trading_start_date: null     # TODO کاربر؛ تاریخ شروع معامله‌گری واقعی (YYYY-MM-DD). تا پر نشود → «تازه‌کار» فرض می‌شود
+  counter_trend_ban_months: 12 # سال اول: فقط EOC/هم‌جهت روند؛ اولویت روند
+  no_stop_exit_min_months: 6   # خروج بدون استاپ قبل از این مدت ممنوع (و در حالت پیش‌فرض خاموش)
+  max_open_positions_year_one: 4
+
 # ---------- ریسک (از RULEBOOK_B؛ مشترک میان همه‌ی نمادها) ----------
 risk:
   default_class: normal      # تا وقتی پلن اکسل نیامده

@@ -86,9 +86,21 @@ risk:
 
 # ---------- پلن مکتوب (اکسل مدرس) ----------
 plan:
-  excel_received: false      # کاربر فایل را می‌فرستد
-  score_weights: null        # پس از دریافت فایل پر شود
-  class_thresholds: null
+  excel_received: true       # plan/written_trading_plan_fenefx_1.xlsx (منبع: کاربر، ۲۰۲۶-۱۲-۲۶)
+  source_file: "plan/written_trading_plan_fenefx_1.xlsx"
+  spec: "plan/PLAN_SPEC.md"
+  # وزن‌ها دقیقاً از فرمول‌های اکسل (چهار بلوک؛ هر مورد TRUE/FALSE)
+  score_weights:
+    analysis:   {M30: 6.25, H1: 5, H4: 3.75, D: 2.5}          # جمع حداکثر 17.5
+    trend:      {m1: 5, m5: 5, m15: 5}                         # حداکثر 15
+    state:      {macd: 5, minor_line: 7.5, major_line: 10, slope: 5}   # حداکثر 27.5
+    strategy:   {miner_eow: 5, miner_eoc: 15, price_action_eow: 5, price_action_eoc: 15, acd_setup: 10}  # حداکثر 50
+  max_total_score: 110
+  class_thresholds: {good: 80, normal: 70}   # >=80 GOOD ؛ >=70 Normal ؛ زیر 70 Risky
+  # ⚠ تناقض: اکسل ریسک 3٪/2٪/1٪ (GOOD/Normal/Risky) می‌دهد، رول‌بوک B 1.5/1/0.5٪.
+  workbook_risk_pct: {good: 3.0, normal: 2.0, risky: 1.0}
+  risk_source: rulebook   # rulebook | workbook  ← تا تأیید کاربر «rulebook» (محافظه‌کارانه؛ اکسل = ۲ برابر)
+  lot_formula: "lot = (balance * risk_fraction) / stop_pipet   # فقط وقتی ارزش 1 پیپت = 1$ به ازای 1 لات؛ در غیر این‌صورت ارزش واقعی نماد"
 
 # ---------- پلتفرم ----------
 platform:

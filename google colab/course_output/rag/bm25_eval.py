@@ -25,7 +25,7 @@ def toks(s):
         out.append(w)
     return out + [a + "_" + b for a, b in zip(out, out[1:])]
 
-def tags_for(fname, heading, line):
+def tags_for(fname, heading, line, section=""):
     tags = set(); m = re.match(r"\|\s*([A-E]-\d+)\s*\|", line)
     if m: tags.add(m.group(1))
     h = re.match(r"#+\s*([A-E]\d)\b", heading)
@@ -36,18 +36,19 @@ def tags_for(fname, heading, line):
     if "RULEBOOK_E" in fname:
         m = re.match(r"\|\s*(\d+)\s*\|", line)
         if m and "E2" in heading: tags.add("E2#" + m.group(1))
-        h2 = re.match(r"#+\s*(E[123])\b", heading)
+        h2 = re.match(r"#+\s*(E[123])\b", section or heading)   # بخش E1/E2/E3 (نه زیرعنوان)
         if h2: tags.add(h2.group(1))
     return tags
 
 def load_chunks():
     chunks = []
     for f in sorted((ROOT / "rulebook").glob("RULEBOOK_*.md")):
-        heading = ""
+        heading = ""; section = ""
         for ln in f.read_text(encoding="utf-8").splitlines():
             if ln.startswith("#"): heading = ln
+            if ln.startswith("## "): section = ln
             if len(ln.strip()) > 25 and (ln.startswith("|") or ln.lstrip().startswith(("-", "•", "+", "1", "2", "3"))) and not re.match(r"\|[-| ]+\|$", ln):
-                chunks.append({"file": f.name, "heading": heading, "text": ln, "tags": tags_for(f.name, heading, ln)})
+                chunks.append({"file": f.name, "heading": heading, "text": ln, "tags": tags_for(f.name, heading, ln, section)})
     return chunks
 
 def load_questions():

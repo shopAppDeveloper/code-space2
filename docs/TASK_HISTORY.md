@@ -75,3 +75,4 @@
 | ثبت هماهنگی دو نشست و همگام‌سازی وضعیت | `docs/SESSIONS.md` و `CURRENT_STATUS.md` |
 | مرور تصویری صفحه‌های ۳۱ تا ۶۰ جزوه‌ی ۲ | `handouts/notes_book2/visual_review.md` |
 | مرور تصویری صفحه‌های ۶۱ تا ۹۰ جزوه‌ی ۲ | `handouts/notes_book2/visual_review.md` |
+| مرور تصویری صفحه‌های ۹۱ تا ۱۴۰ جزوه‌ی ۲ (مرور تصویری جزوه‌ها کامل شد) | `handouts/notes_book2/visual_review.md` |

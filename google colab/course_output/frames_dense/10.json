@@ -1,0 +1,139 @@
+{
+ "video": 10,
+ "duration_sec": 2066.4,
+ "interval_sec": 60,
+ "diff_threshold": 4.0,
+ "max_gap_sec": 240,
+ "candidates": 34,
+ "kept": 21,
+ "skipped_similar": 13,
+ "test_minutes": null,
+ "frames": [
+  {
+   "file": "10_00-00-00.jpg",
+   "t": 0.0,
+   "dist": null,
+   "reason": "first"
+  },
+  {
+   "file": "10_00-03-00.jpg",
+   "t": 180.0,
+   "dist": 75.33,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-06-00.jpg",
+   "t": 360.0,
+   "dist": 137.69,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-07-00.jpg",
+   "t": 420.0,
+   "dist": 4.99,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-08-00.jpg",
+   "t": 480.0,
+   "dist": 4.07,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-09-00.jpg",
+   "t": 540.0,
+   "dist": 4.7,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-13-00.jpg",
+   "t": 780.0,
+   "dist": 3.77,
+   "reason": "gap"
+  },
+  {
+   "file": "10_00-14-00.jpg",
+   "t": 840.0,
+   "dist": 136.82,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-15-00.jpg",
+   "t": 900.0,
+   "dist": 75.74,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-16-00.jpg",
+   "t": 960.0,
+   "dist": 4.09,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-17-00.jpg",
+   "t": 1020.0,
+   "dist": 74.44,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-18-00.jpg",
+   "t": 1080.0,
+   "dist": 5.72,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-19-00.jpg",
+   "t": 1140.0,
+   "dist": 9.36,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-21-00.jpg",
+   "t": 1260.0,
+   "dist": 76.48,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-22-00.jpg",
+   "t": 1320.0,
+   "dist": 110.14,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-24-00.jpg",
+   "t": 1440.0,
+   "dist": 5.05,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-25-00.jpg",
+   "t": 1500.0,
+   "dist": 5.58,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-27-00.jpg",
+   "t": 1620.0,
+   "dist": 4.38,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-28-00.jpg",
+   "t": 1680.0,
+   "dist": 4.77,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-31-00.jpg",
+   "t": 1860.0,
+   "dist": 5.04,
+   "reason": "changed"
+  },
+  {
+   "file": "10_00-33-00.jpg",
+   "t": 1980.0,
+   "dist": 112.32,
+   "reason": "changed"
+  }
+ ]
+}

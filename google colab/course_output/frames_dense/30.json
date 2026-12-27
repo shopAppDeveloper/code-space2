@@ -1,0 +1,265 @@
+{
+ "video": 30,
+ "duration_sec": 2623.3,
+ "interval_sec": 60,
+ "diff_threshold": 4.0,
+ "max_gap_sec": 240,
+ "candidates": 44,
+ "kept": 42,
+ "skipped_similar": 2,
+ "test_minutes": null,
+ "frames": [
+  {
+   "file": "30_00-00-00.jpg",
+   "t": 0.0,
+   "dist": null,
+   "reason": "first"
+  },
+  {
+   "file": "30_00-01-00.jpg",
+   "t": 60.0,
+   "dist": 100.12,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-02-00.jpg",
+   "t": 120.0,
+   "dist": 99.8,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-03-00.jpg",
+   "t": 180.0,
+   "dist": 93.64,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-04-00.jpg",
+   "t": 240.0,
+   "dist": 117.95,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-06-00.jpg",
+   "t": 360.0,
+   "dist": 19.76,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-07-00.jpg",
+   "t": 420.0,
+   "dist": 109.79,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-08-00.jpg",
+   "t": 480.0,
+   "dist": 114.04,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-09-00.jpg",
+   "t": 540.0,
+   "dist": 8.66,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-10-00.jpg",
+   "t": 600.0,
+   "dist": 5.46,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-11-00.jpg",
+   "t": 660.0,
+   "dist": 112.76,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-12-00.jpg",
+   "t": 720.0,
+   "dist": 118.57,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-13-00.jpg",
+   "t": 780.0,
+   "dist": 8.87,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-14-00.jpg",
+   "t": 840.0,
+   "dist": 74.07,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-15-00.jpg",
+   "t": 900.0,
+   "dist": 116.39,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-16-00.jpg",
+   "t": 960.0,
+   "dist": 8.03,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-17-00.jpg",
+   "t": 1020.0,
+   "dist": 7.2,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-18-00.jpg",
+   "t": 1080.0,
+   "dist": 100.13,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-19-00.jpg",
+   "t": 1140.0,
+   "dist": 9.58,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-20-00.jpg",
+   "t": 1200.0,
+   "dist": 92.73,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-21-00.jpg",
+   "t": 1260.0,
+   "dist": 92.02,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-22-00.jpg",
+   "t": 1320.0,
+   "dist": 5.06,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-23-00.jpg",
+   "t": 1380.0,
+   "dist": 8.75,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-24-00.jpg",
+   "t": 1440.0,
+   "dist": 20.13,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-25-00.jpg",
+   "t": 1500.0,
+   "dist": 16.83,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-26-00.jpg",
+   "t": 1560.0,
+   "dist": 15.69,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-27-00.jpg",
+   "t": 1620.0,
+   "dist": 15.75,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-28-00.jpg",
+   "t": 1680.0,
+   "dist": 23.72,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-29-00.jpg",
+   "t": 1740.0,
+   "dist": 16.63,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-30-00.jpg",
+   "t": 1800.0,
+   "dist": 88.7,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-31-00.jpg",
+   "t": 1860.0,
+   "dist": 91.33,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-32-00.jpg",
+   "t": 1920.0,
+   "dist": 17.98,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-34-00.jpg",
+   "t": 2040.0,
+   "dist": 94.95,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-35-00.jpg",
+   "t": 2100.0,
+   "dist": 103.16,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-36-00.jpg",
+   "t": 2160.0,
+   "dist": 10.41,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-37-00.jpg",
+   "t": 2220.0,
+   "dist": 11.33,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-38-00.jpg",
+   "t": 2280.0,
+   "dist": 9.72,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-39-00.jpg",
+   "t": 2340.0,
+   "dist": 12.51,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-40-00.jpg",
+   "t": 2400.0,
+   "dist": 7.67,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-41-00.jpg",
+   "t": 2460.0,
+   "dist": 10.82,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-42-00.jpg",
+   "t": 2520.0,
+   "dist": 8.72,
+   "reason": "changed"
+  },
+  {
+   "file": "30_00-43-00.jpg",
+   "t": 2580.0,
+   "dist": 95.11,
+   "reason": "changed"
+  }
+ ]
+}

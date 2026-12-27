@@ -8,7 +8,7 @@ updated: 2026-12-20
 
 # ---------- حالت اجرا ----------
 run:
-  mode: demo_signal          # demo_signal | semi_auto | auto   (تغییر فقط با تصمیم کاربر)
+  mode: demo_signal          # demo_signal | semi_auto | auto ؛ کاربر ۲۰۲۶-۱۲-۲۷ تأیید کرد؛ تغییر فقط با تصمیم کاربر
   demo_min_weeks: 4          # حداقل مدت دمو قبل از ارتقا
   promote_criteria:          # شرط ارتقا از دمو (پیشنهادی؛ قابل ویرایش)
     min_trades: 30
@@ -36,7 +36,7 @@ sessions:
   broker_time:               # همان اعداد دوره
     asia:   {start: "04:00", end: "12:00"}
     europe: {start: "10:00", end: "18:30"}
-    us:     {start: "16:30", end: "23:00"}   # گزینه‌ی دیگر دوره: 19:30 → نیاز به تأیید (باز)
+    us:     {start: "16:30", end: "23:00"}   # کاربر ۲۰۲۶-۱۲-۲۷: از پیش‌فرض دوره استفاده شود (16:30)
   tehran_time_winter:        # تقریباً ۱ نوامبر تا ~۱۴ مارس (زمستان آمریکا؛ بروکر GMT+2)
     asia:   {start: "05:30", end: "13:30"}
     europe: {start: "11:30", end: "20:00"}
@@ -61,7 +61,7 @@ symbols:
     enabled: true
     market: "24/7"                 # بسته به بروکر ممکن است آخر هفته نقدینگی کم/اسپرد بالا
     use_sessions: false            # سشن‌های ACD برای کریپتو معنی ندارد → ACD برای BTC خاموش تا تصمیم کاربر
-    day_boundary: "00:00 UTC"      # TODO تأیید کاربر (مرز روز/هفته برای لیمیت‌ها و کندل روزانه)
+    day_boundary: "00:00 Asia/Tehran"   # کاربر ۲۰۲۶-۱۲-۲۷: مرز روز با ساعت تهران (UTC+3:30 ثابت، بدون DST)
     contract_size: null            # TODO بروکر
     spread_limit: null
     news_blackout_min: 10
@@ -69,7 +69,8 @@ max_symbols_year_one_note: "دوره سال اول فقط یک نماد را ت�
 
 # ---------- تجربه‌ی معامله‌گر (RULEBOOK_E ردیف ۱) ----------
 experience:
-  trading_start_date: null     # TODO کاربر؛ تاریخ شروع معامله‌گری واقعی (YYYY-MM-DD). تا پر نشود → «تازه‌کار» فرض می‌شود
+  trading_start_date: null     # کاربر ۲۰۲۶-۱۲-۲۷: «هنوز شروع نکرده‌ام» → تازه‌کار. وقتی اولین معامله‌ی واقعی شد YYYY-MM-DD را بگذار؛ دمو حساب نمی‌شود
+  status: not_started          # not_started | started
   counter_trend_ban_months: 12 # سال اول: فقط EOC/هم‌جهت روند؛ اولویت روند
   no_stop_exit_min_months: 6   # خروج بدون استاپ قبل از این مدت ممنوع (و در حالت پیش‌فرض خاموش)
   max_open_positions_year_one: 4

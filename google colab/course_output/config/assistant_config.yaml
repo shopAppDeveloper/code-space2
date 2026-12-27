@@ -99,7 +99,8 @@ plan:
   class_thresholds: {good: 80, normal: 70}   # >=80 GOOD ؛ >=70 Normal ؛ زیر 70 Risky
   # ⚠ تناقض: اکسل ریسک 3٪/2٪/1٪ (GOOD/Normal/Risky) می‌دهد، رول‌بوک B 1.5/1/0.5٪.
   workbook_risk_pct: {good: 3.0, normal: 2.0, risky: 1.0}
-  risk_source: rulebook   # rulebook | workbook  ← تا تأیید کاربر «rulebook» (محافظه‌کارانه؛ اکسل = ۲ برابر)
+  risk_source: rulebook   # rulebook | workbook ← کاربر ۲۰۲۶-۱۲-۲۷ تأیید کرد: ارقام رول‌بوک (0.5/1/1.5٪)
+  risk_source_confirmed: true
   lot_formula: "lot = (balance * risk_fraction) / stop_pipet   # فقط وقتی ارزش 1 پیپت = 1$ به ازای 1 لات؛ در غیر این‌صورت ارزش واقعی نماد"
 
 # ---------- پلتفرم ----------

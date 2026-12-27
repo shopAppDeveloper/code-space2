@@ -1,0 +1,97 @@
+{
+ "video": 11,
+ "duration_sec": 1120.6,
+ "interval_sec": 60,
+ "diff_threshold": 4.0,
+ "max_gap_sec": 240,
+ "candidates": 19,
+ "kept": 14,
+ "skipped_similar": 5,
+ "test_minutes": null,
+ "frames": [
+  {
+   "file": "11_00-00-00.jpg",
+   "t": 0.0,
+   "dist": null,
+   "reason": "first"
+  },
+  {
+   "file": "11_00-02-00.jpg",
+   "t": 120.0,
+   "dist": 9.15,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-03-00.jpg",
+   "t": 180.0,
+   "dist": 5.63,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-04-00.jpg",
+   "t": 240.0,
+   "dist": 130.83,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-06-00.jpg",
+   "t": 360.0,
+   "dist": 148.31,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-07-00.jpg",
+   "t": 420.0,
+   "dist": 99.64,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-08-00.jpg",
+   "t": 480.0,
+   "dist": 94.12,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-09-00.jpg",
+   "t": 540.0,
+   "dist": 10.05,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-10-00.jpg",
+   "t": 600.0,
+   "dist": 8.36,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-11-00.jpg",
+   "t": 660.0,
+   "dist": 90.58,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-12-00.jpg",
+   "t": 720.0,
+   "dist": 130.27,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-16-00.jpg",
+   "t": 960.0,
+   "dist": 132.74,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-17-00.jpg",
+   "t": 1020.0,
+   "dist": 9.99,
+   "reason": "changed"
+  },
+  {
+   "file": "11_00-18-00.jpg",
+   "t": 1080.0,
+   "dist": 8.9,
+   "reason": "changed"
+  }
+ ]
+}

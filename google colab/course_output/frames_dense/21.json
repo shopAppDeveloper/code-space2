@@ -1,0 +1,325 @@
+{
+ "video": 21,
+ "duration_sec": 3872.4,
+ "interval_sec": 60,
+ "diff_threshold": 4.0,
+ "max_gap_sec": 240,
+ "candidates": 65,
+ "kept": 52,
+ "skipped_similar": 13,
+ "test_minutes": null,
+ "frames": [
+  {
+   "file": "21_00-00-00.jpg",
+   "t": 0.0,
+   "dist": null,
+   "reason": "first"
+  },
+  {
+   "file": "21_00-01-00.jpg",
+   "t": 60.0,
+   "dist": 15.35,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-03-00.jpg",
+   "t": 180.0,
+   "dist": 121.58,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-04-00.jpg",
+   "t": 240.0,
+   "dist": 5.2,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-05-00.jpg",
+   "t": 300.0,
+   "dist": 4.59,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-06-00.jpg",
+   "t": 360.0,
+   "dist": 119.24,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-07-00.jpg",
+   "t": 420.0,
+   "dist": 117.1,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-11-00.jpg",
+   "t": 660.0,
+   "dist": 122.09,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-12-00.jpg",
+   "t": 720.0,
+   "dist": 118.66,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-15-00.jpg",
+   "t": 900.0,
+   "dist": 113.22,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-16-00.jpg",
+   "t": 960.0,
+   "dist": 127.0,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-18-00.jpg",
+   "t": 1080.0,
+   "dist": 6.33,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-19-00.jpg",
+   "t": 1140.0,
+   "dist": 5.56,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-20-00.jpg",
+   "t": 1200.0,
+   "dist": 4.04,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-22-00.jpg",
+   "t": 1320.0,
+   "dist": 125.17,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-23-00.jpg",
+   "t": 1380.0,
+   "dist": 14.15,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-24-00.jpg",
+   "t": 1440.0,
+   "dist": 109.89,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-25-00.jpg",
+   "t": 1500.0,
+   "dist": 9.4,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-26-00.jpg",
+   "t": 1560.0,
+   "dist": 5.15,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-27-00.jpg",
+   "t": 1620.0,
+   "dist": 10.45,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-28-00.jpg",
+   "t": 1680.0,
+   "dist": 40.88,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-29-00.jpg",
+   "t": 1740.0,
+   "dist": 6.35,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-30-00.jpg",
+   "t": 1800.0,
+   "dist": 18.28,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-31-00.jpg",
+   "t": 1860.0,
+   "dist": 10.2,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-32-00.jpg",
+   "t": 1920.0,
+   "dist": 103.63,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-33-00.jpg",
+   "t": 1980.0,
+   "dist": 5.53,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-35-00.jpg",
+   "t": 2100.0,
+   "dist": 8.23,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-36-00.jpg",
+   "t": 2160.0,
+   "dist": 21.69,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-38-00.jpg",
+   "t": 2280.0,
+   "dist": 122.95,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-39-00.jpg",
+   "t": 2340.0,
+   "dist": 6.15,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-41-00.jpg",
+   "t": 2460.0,
+   "dist": 115.79,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-42-00.jpg",
+   "t": 2520.0,
+   "dist": 9.57,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-43-00.jpg",
+   "t": 2580.0,
+   "dist": 111.62,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-45-00.jpg",
+   "t": 2700.0,
+   "dist": 6.98,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-46-00.jpg",
+   "t": 2760.0,
+   "dist": 14.99,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-47-00.jpg",
+   "t": 2820.0,
+   "dist": 117.52,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-48-00.jpg",
+   "t": 2880.0,
+   "dist": 7.54,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-49-00.jpg",
+   "t": 2940.0,
+   "dist": 121.26,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-50-00.jpg",
+   "t": 3000.0,
+   "dist": 119.42,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-51-00.jpg",
+   "t": 3060.0,
+   "dist": 7.22,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-52-00.jpg",
+   "t": 3120.0,
+   "dist": 120.76,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-53-00.jpg",
+   "t": 3180.0,
+   "dist": 4.13,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-55-00.jpg",
+   "t": 3300.0,
+   "dist": 9.74,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-56-00.jpg",
+   "t": 3360.0,
+   "dist": 10.84,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-57-00.jpg",
+   "t": 3420.0,
+   "dist": 115.29,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-58-00.jpg",
+   "t": 3480.0,
+   "dist": 123.5,
+   "reason": "changed"
+  },
+  {
+   "file": "21_00-59-00.jpg",
+   "t": 3540.0,
+   "dist": 153.76,
+   "reason": "changed"
+  },
+  {
+   "file": "21_01-00-00.jpg",
+   "t": 3600.0,
+   "dist": 81.69,
+   "reason": "changed"
+  },
+  {
+   "file": "21_01-01-00.jpg",
+   "t": 3660.0,
+   "dist": 21.94,
+   "reason": "changed"
+  },
+  {
+   "file": "21_01-02-00.jpg",
+   "t": 3720.0,
+   "dist": 9.49,
+   "reason": "changed"
+  },
+  {
+   "file": "21_01-03-00.jpg",
+   "t": 3780.0,
+   "dist": 9.38,
+   "reason": "changed"
+  },
+  {
+   "file": "21_01-04-00.jpg",
+   "t": 3840.0,
+   "dist": 46.69,
+   "reason": "changed"
+  }
+ ]
+}

@@ -106,7 +106,7 @@ plan:
 
 # ---------- پلتفرم ----------
 platform:
-  status: "pending_user_choice"   # توصیه در گزارش چت؛ پس از انتخاب پر شود
+  status: "demo_metaquotes_default"   # کاربر: بروکر انتخاب نشده؛ دمو روی MetaQuotes-Demo (تأیید نمادها لازم)؛ جزئیات: platform/BROKER_SHORTLIST.md
   recommendation: "MT5 (دمو) برای داده/اجرا؛ MT4 فقط در صورت نیاز به ACD دوره"
   broker: null
   account_type: demo

@@ -80,7 +80,7 @@ risk:
   default_class: normal      # تا وقتی پلن اکسل نیامده
   position_risk_pct: {high_risk: 0.5, normal: 1.0, ideal: 1.5}
   absolute_cap_pct: 2.0
-  limits: {daily_pct: 5, weekly_pct: 10, drawdown_pct: 15}
+  limits: {daily_warn_pct: 4, daily_pct: 5, weekly_pct: 10, drawdown_pct: 15}   # D-19: ۴٪ هشدار توقف، ۵٪ سقف قطعی
   max_open_positions: 4
   min_rr_tp1: 1.0
   shared_across_symbols: true   # ریسک کل XAU+BTC با هم حساب شود

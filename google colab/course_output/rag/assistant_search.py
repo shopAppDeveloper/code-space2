@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hybrid as H   # noqa: E402
 
-LABEL = {"rulebook": "قاعده‌نامه | اعتماد بالا", "summary": "خلاصه‌ی جلسه | اعتماد متوسط", "handout": "جزوه | اعتماد متوسط"}
+LABEL = {"rulebook": "قاعده‌نامه | اعتماد بالا", "summary": "خلاصه‌ی جلسه | اعتماد متوسط", "handout": "جزوه | اعتماد متوسط", "caption": "توضیح تصویر چارت | اعتماد پایین (فقط کمکی)"}
 
 def load_index(model_dir=None):
     d = pathlib.Path(model_dir) if model_dir else sorted((HERE / "index").glob("*"))[0]
@@ -27,7 +27,7 @@ def retrieve(query, idx, embed_fn=None, k_primary=4, k_support=3):
     mode = "hybrid" if embed_fn else "bm25"
     qv = embed_fn(query) if embed_fn else np.zeros(emb.shape[1], dtype=np.float32)
     out = {"mode": mode}
-    for key, srcs, k in (("primary", {"rulebook"}, k_primary), ("support", {"summary", "handout"}, k_support)):
+    for key, srcs, k in (("primary", {"rulebook"}, k_primary), ("support", {"summary", "handout", "caption"}, k_support)):
         top = H.search(ch, bm, emb, query, qv, k, mode=mode, sources=srcs)
         out[key] = [{"source": ch[i]["source"], "trust": ch[i]["trust"], "file": ch[i]["file"], "heading": ch[i]["heading"],
                      "tags": sorted(ch[i]["tags"]), "text": ch[i]["text"]} for i in top]

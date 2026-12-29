@@ -9,7 +9,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from bm25_eval import ROOT, toks, norm, load_chunks as load_rulebook_chunks, load_questions   # noqa: E402
 
-TRUST = {"rulebook": "high", "summary": "medium", "handout": "medium"}
+TRUST = {"rulebook": "high", "summary": "medium", "handout": "medium", "caption": "low"}
 
 def _para_chunks(path, source, min_chars=350, max_chars=900):
     heading, buf, out = "", [], []
@@ -26,12 +26,26 @@ def _para_chunks(path, source, min_chars=350, max_chars=900):
         if sum(len(x) for x in buf) >= max_chars: flush()
     flush(); return out
 
-def load_corpus(root=ROOT):
-    """رول‌بوک (با برچسب مرجع) + خلاصه‌ی جلسه‌ها + یادداشت‌های جزوه."""
+def _caption_chunks(path):
+    """کپشن فریم‌ها: هر صحنه (## زمان) یک تکه؛ منبع پشتیبان با اعتماد پایین (توضیح تصویر + تفسیر)."""
+    sess = path.stem; out = []; head = None; buf = []
+    def flush():
+        if head and buf:
+            out.append({"file": path.name, "source": "caption", "heading": f"جلسه {sess} — {head}", "text": " ".join(buf).strip(), "tags": set(), "trust": TRUST["caption"]})
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if ln.startswith("## "): flush(); head = ln[3:].strip(); buf = []
+        elif ln.startswith("#"): flush(); head = None; buf = []
+        elif head and ln.strip(): buf.append(ln.strip())
+    flush(); return out
+
+def load_corpus(root=ROOT, captions=True):
+    """رول‌بوک (با برچسب مرجع) + خلاصه‌ی جلسه‌ها + یادداشت‌های جزوه + کپشن فریم‌ها."""
     chunks = []
     for c in load_rulebook_chunks(): c.update(source="rulebook", trust="high"); chunks.append(c)
     for p in sorted((root / "summaries").glob("*.md")): chunks += _para_chunks(p, "summary")
     for p in sorted((root / "handouts" / "notes_book2").glob("p*.md")): chunks += _para_chunks(p, "handout")
+    if captions:
+        for p in sorted((root / "frames_dense" / "captions").glob("[0-9][0-9].md")): chunks += _caption_chunks(p)
     return chunks
 
 def bm25_scores(chunks, query):

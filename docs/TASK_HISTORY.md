@@ -81,3 +81,4 @@
 | ساخت بسته‌ی آزمایش دستیار | `course_output/assistant/` |
 | انتقال بسته‌ی دستیار به `assistant/` در ریشه‌ی ریپو | همراه کپی رول‌بوک و سؤال‌های آزمون |
 | طرح سامانه‌ی چندایجنتی | `docs/MULTI_AGENT_DESIGN.md` |
+| بازبینی محافظ ریسک با ورودی‌های لبه‌ای | `docs/REVIEW_RISK.md`، `docs/probe_risk.py` |

@@ -1,0 +1,20 @@
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "google colab/course_output/risk"))
+import tools, risk_calc as R
+T=dict(symbol="XAUUSD",direction="buy",entry=2000,stop=1997,tp1=2004,risk_pct=0.5,counter_trend=False,journal_row_ready=True,news_blackout=False)
+S=dict(equity=1000,day_start_equity=1000,week_start_equity=1000,peak_equity=1000,initial_equity=1000,open_positions=[])
+def run(label,trade=T,state=S):
+    r=tools.handle("check_trade",{"trade":trade,"state":state})
+    print(f"{label}: allowed={r.get('allowed')} error={r.get('error')} warnings={len(r.get('warnings',[]))}")
+run("P0 baseline valid")
+run("P1 TP below entry on buy",{**T,"tp1":1996})
+run("P2 empty state",state={})
+run("P3 state says 30% daily loss but no day_start",state={"equity":700,"open_positions":[]})
+run("P4 no direction, stop wrong side",{k:v for k,v in {**T,"stop":2003}.items() if k!="direction"})
+run("P5 direction BUY uppercase, stop above",{**T,"direction":"BUY","stop":2003,"tp1":2010})
+run("P6 negative risk",{**T,"risk_pct":-1})
+run("P7 counter_trend trade at 2% risk, key omitted",{k:v for k,v in {**T,"risk_pct":2}.items() if k!="counter_trend"})
+run("P8 news_blackout omitted",{k:v for k,v in T.items() if k!="news_blackout"})
+run("P9 loss 4.9% and new risk 2%",{**T,"risk_pct":2},{**S,"equity":951})
+for rp,bal in ((50,1000),(-1,1000)):
+    r=tools.handle("calc_position",dict(symbol="XAUUSD",balance=bal,risk_pct=rp,entry=2000,stop=1997))
+    print(f"P10 calc risk={rp}: ok={r.get('ok')} lot={r.get('lot')}")

@@ -21,3 +21,8 @@
 
 ## fail-closed (۳۰ دسامبر، پاسخ به `docs/REVIEW_RISK.md`)
 هر فیلد غایب/نامعتبر در `trade` یا `state` = `allowed=false` با دلیل (بولی‌ها اجباری؛ direction فقط `buy|sell`؛ عددها متناهی و مثبت؛ `initial_equity` اجباری). هندسه‌ی معامله، سقف ریسک (کلاس پلن؛ خلاف روند ≤۰٫۵٪؛ مطلق ۲٪)، D-20 (ریسک باز+تازه ≤ باقی‌مانده‌ی سقف ۵٪ روزانه) و سقف `position_size(cap_pct)` اعمال می‌شوند. بازتولید: `python3 docs/probe_risk.py`.
+
+## بازبینی دوم (R1–R4)
+- `today` از اسکیمای ابزار و `check_trade` حذف شد (فقط ساعت سیستم). `broker` از ورودی `calc_position` حذف شد؛ مشخصات فقط از config (و بعداً حساب)؛ `spec_verified` فقط با کلید `spec_verified: true` در config نماد.
+- `plan_class` در `check_trade` اجباری؛ نماد باید در config فعال باشد.
+- هنوز باز (برای فاز اجرا): `state`/`counter_trend`/`news_blackout` را باید کد بسازد نه مدل؛ حجم سفارش فقط از `position_size`؛ `check_trade` لات را نمی‌گیرد.

@@ -13,7 +13,7 @@ def cfg():
 
 
 def calc_position(a: dict) -> dict:
-    spec = R.spec_for(cfg(), a["symbol"], a.get("broker"))
+    spec = R.spec_for(cfg(), a["symbol"])
     r = R.position_size(a["balance"], a["risk_pct"], a["entry"], a["stop"], spec, cap_pct=cfg()["risk"]["absolute_cap_pct"])
     r["symbol"] = a["symbol"]
     if not spec.verified: r["warning"] = "مشخصات نماد از بروکر تأیید نشده؛ لات را قبل از استفاده با Symbol Specification بروکر چک کن"
@@ -26,8 +26,7 @@ def score_plan(a: dict) -> dict:
 
 
 def check_trade(a: dict) -> dict:
-    today = dt.date.fromisoformat(a["today"]) if a.get("today") else None
-    return R.pre_trade_check(a["trade"], a["state"], cfg(), today)
+    return R.pre_trade_check(a["trade"], a["state"], cfg())   # تاریخ فقط از ساعت سیستم؛ مدل نمی‌تواند تعیین کند
 
 
 FUNCS = {"calc_position": calc_position, "score_plan": score_plan, "check_trade": check_trade}
@@ -44,13 +43,11 @@ _NUM = {"type": "number"}
 TOOLS = [
     {"name": "calc_position", "description": "اندازه‌ی لات از بالانس، درصد ریسک، قیمت ورود و استاپ. لات را هرگز از حافظه نگو؛ فقط از این ابزار. فاصله‌ی استاپ به قیمت (نه پیپ).",
      "input_schema": {"type": "object", "required": ["symbol", "balance", "risk_pct", "entry", "stop"],
-                      "properties": {"symbol": {"type": "string", "enum": ["XAUUSD", "BTCUSD"]}, "balance": _NUM, "risk_pct": _NUM, "entry": _NUM, "stop": _NUM,
-                                     "broker": {"type": "object", "description": "مشخصات واقعی بروکر: contract_size, lot_step, lot_min, lot_max, pip_size"}}}},
+                      "properties": {"symbol": {"type": "string", "enum": ["XAUUSD", "BTCUSD"]}, "balance": _NUM, "risk_pct": _NUM, "entry": _NUM, "stop": _NUM}}},
     {"name": "score_plan", "description": "امتیاز پلن مکتوب (حداکثر ۱۱۰) و کلاس ریسک. flags چهار بلوک analysis/trend/state/strategy با کلیدهای true/false.",
      "input_schema": {"type": "object", "required": ["flags"], "properties": {"flags": {"type": "object"}}}},
-    {"name": "check_trade", "description": "نگهبان سخت پیش از هر ورود. اگر allowed=false سفارش/سیگنال ورود نده و violations را بگو.",
+    {"name": "check_trade", "description": "نگهبان سخت پیش از هر ورود. state باید initial_equity هم داشته باشد (اجباری). اگر allowed=false سفارش/سیگنال ورود نده و violations را بگو.",
      "input_schema": {"type": "object", "required": ["trade", "state"],
-                      "properties": {"trade": {"type": "object", "description": "symbol, direction(buy|sell), entry, stop, tp1, risk_pct, counter_trend, journal_row_ready, news_blackout (همه اجباری؛ بولی)، plan_class اختیاری (high_risk|normal|ideal)"},
-                                     "state": {"type": "object", "description": "equity, day_start_equity, week_start_equity, peak_equity, open_positions[{risk_pct}]"},
-                                     "today": {"type": "string", "description": "YYYY-MM-DD (اختیاری)"}}}},
+                      "properties": {"trade": {"type": "object", "description": "symbol, direction(buy|sell), entry, stop, tp1, risk_pct, counter_trend, journal_row_ready, news_blackout (همه اجباری؛ بولی)، plan_class اجباری (high_risk|normal|ideal؛ از score_plan)"},
+                                     "state": {"type": "object", "description": "equity, day_start_equity, week_start_equity, peak_equity, open_positions[{risk_pct}]"}}}},
 ]

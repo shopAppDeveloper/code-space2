@@ -57,6 +57,10 @@ def spec_for(cfg: dict, name: str, broker: dict | None = None) -> SymbolSpec:
                 if s.get(k) is not None:
                     base[k] = s[k]
     verified = False
+    en = [x for x in cfg.get("symbols", []) if x.get("name") == name]
+    if not en: raise ValueError(f"{name}: نماد در config تعریف نشده")
+    if not en[0].get("enabled", False): raise ValueError(f"{name}: نماد در config غیرفعال است")
+    verified = bool(en[0].get("spec_verified", False))   # فقط کد/config (پس از خواندن از حساب) تأیید می‌کند
     if broker:
         base.update({k: v for k, v in broker.items() if v is not None}); verified = True
     missing = [k for k in ("contract_size", "lot_step", "lot_min", "lot_max") if base.get(k) is None]
@@ -141,7 +145,7 @@ def _num(x, positive=True):
 
 def pre_trade_check(trade: dict, state: dict, cfg: dict, today: dt.date | None = None) -> dict:
     """نگهبان سخت و بسته‌به‌خطا (fail-closed): هر فیلد غایب/نامعتبر = رد.
-    trade: symbol,direction('buy'|'sell'),entry,stop,tp1,risk_pct,counter_trend,journal_row_ready,news_blackout, [plan_class]
+    trade: symbol,direction('buy'|'sell'),entry,stop,tp1,risk_pct,counter_trend,journal_row_ready,news_blackout,plan_class
     state: equity,initial_equity,day_start_equity,week_start_equity,peak_equity, open_positions[{risk_pct}]"""
     r = cfg["risk"]; lim = r["limits"]; v, w = [], []
     trade = trade if isinstance(trade, dict) else {}; state = state if isinstance(state, dict) else {}
@@ -149,7 +153,8 @@ def pre_trade_check(trade: dict, state: dict, cfg: dict, today: dt.date | None =
     out = lambda: {"allowed": not v, "violations": v, "warnings": w, "mode": mode,
                    "note": "demo_signal: فقط سیگنال؛ سفارشی ثبت نمی‌شود" if mode == "demo_signal" else None}
     # --- اعتبارسنجی ورودی ---
-    if not isinstance(trade.get("symbol"), str) or not trade.get("symbol"): v.append("ورودی نامعتبر: symbol")
+    active = {x.get("name") for x in cfg.get("symbols", []) if x.get("enabled")}
+    if trade.get("symbol") not in active: v.append(f"symbol نامعتبر یا غیرفعال (مجاز: {sorted(active)})")
     dirn = trade.get("direction")
     if dirn not in ("buy", "sell"): v.append("ورودی نامعتبر: direction باید دقیقاً buy یا sell باشد")
     for k in ("entry", "stop", "tp1", "risk_pct"):
@@ -172,9 +177,8 @@ def pre_trade_check(trade: dict, state: dict, cfg: dict, today: dt.date | None =
     # --- سقف ریسک ---
     cap = r["absolute_cap_pct"]
     pc = trade.get("plan_class")
-    if pc is not None:
-        if pc not in r["position_risk_pct"]: v.append(f"plan_class نامعتبر: {pc}")
-        else: cap = min(cap, class_risk_pct(pc, cfg))
+    if pc not in r["position_risk_pct"]: v.append("plan_class اجباری و باید یکی از high_risk|normal|ideal باشد (از score_plan)")
+    else: cap = min(cap, class_risk_pct(pc, cfg))
     if trade["counter_trend"]: cap = min(cap, r["position_risk_pct"]["high_risk"])   # خلاف روند ≤ ۰٫۵٪ (رول‌بوک B2)
     if rp > cap: v.append(f"ریسک {rp}٪ بیشتر از سقف مجاز {cap}٪")
     first_year = in_first_year(cfg, today)

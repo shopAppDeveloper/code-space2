@@ -6,7 +6,7 @@ XAU = R.spec_for(CFG, "XAUUSD")
 TODAY = dt.date(2026, 12, 30)
 
 def trade(**k):
-    t = dict(symbol="XAUUSD", direction="buy", entry=1900.0, stop=1898.0, tp1=1904.0, risk_pct=1.0,
+    t = dict(symbol="XAUUSD", direction="buy", entry=1900.0, stop=1898.0, tp1=1904.0, risk_pct=1.0, plan_class="normal",
              counter_trend=False, journal_row_ready=True, news_blackout=False)
     t.update(k); return t
 
@@ -119,6 +119,12 @@ class Guard(unittest.TestCase):
     def test_P10_position_size_cap(self):
         self.assertFalse(R.position_size(1000, 50, 2000, 1997, XAU, cap_pct=2.0)["ok"])
         self.assertFalse(R.position_size(1000, -1, 2000, 1997, XAU, cap_pct=2.0)["ok"])
+    # ---- R1..R4 (بازبینی دوم) ----
+    def test_R2_plan_class_required(self):
+        self.deny(self.drop(trade(risk_pct=2.0), "plan_class"), frag="plan_class"); self.deny(trade(plan_class="x"), frag="plan_class")
+    def test_R3_unknown_symbol(self): self.deny(trade(symbol="FOOBAR"), frag="symbol")
+    def test_R3_spec_for_unknown_symbol(self):
+        with self.assertRaises(ValueError): R.spec_for(CFG, "FOOBAR")
     def test_total_risk_warning(self):
         r = self.chk(s=state(open_positions=[{"risk_pct": 1.0}])); self.assertTrue(any("2.00" in x for x in r["warnings"]))
     def test_mode_is_signal_only(self):

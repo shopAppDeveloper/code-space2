@@ -83,3 +83,4 @@
 | طرح سامانه‌ی چندایجنتی | `docs/MULTI_AGENT_DESIGN.md` |
 | بازبینی محافظ ریسک با ورودی‌های لبه‌ای | `docs/REVIEW_RISK.md`، `docs/probe_risk.py` |
 | تعریف‌های عددی و موتور قانون اولیه | `engine/` (۵ تست پاس)، `docs/NUMERIC_DEFINITIONS.md` |
+| بازبینی دوم نگهبان ریسک و ثبت تصمیم‌های تازه | `docs/REVIEW_RISK.md`، `docs/probe_risk_2.py` |

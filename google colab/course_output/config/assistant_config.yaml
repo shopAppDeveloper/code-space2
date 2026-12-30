@@ -69,8 +69,8 @@ max_symbols_year_one_note: "دوره سال اول فقط یک نماد را ت�
 
 # ---------- تجربه‌ی معامله‌گر (RULEBOOK_E ردیف ۱) ----------
 experience:
-  trading_start_date: null     # کاربر ۲۰۲۶-۱۲-۲۷: «هنوز شروع نکرده‌ام» → تازه‌کار. وقتی اولین معامله‌ی واقعی شد YYYY-MM-DD را بگذار؛ دمو حساب نمی‌شود
-  status: not_started          # not_started | started
+  trading_start_date: "2026-12-28"   # کاربر ۲۰۲۶-۱۲-۳۰: «ابتدای همین هفته» = دوشنبه ۲۸ دسامبر (اولین روز کاری بازار). شروع = دمو؛ سال اول از همین تاریخ
+  status: started              # not_started | started
   counter_trend_ban_months: 12 # سال اول: فقط EOC/هم‌جهت روند؛ اولویت روند
   no_stop_exit_min_months: 6   # خروج بدون استاپ قبل از این مدت ممنوع (و در حالت پیش‌فرض خاموش)
   max_open_positions_year_one: 4
@@ -106,9 +106,10 @@ plan:
 
 # ---------- پلتفرم ----------
 platform:
-  status: "demo_metaquotes_default"   # کاربر: بروکر انتخاب نشده؛ دمو روی MetaQuotes-Demo (تأیید نمادها لازم)؛ جزئیات: platform/BROKER_SHORTLIST.md
+  status: "demo_ctrader_openapi_planned"   # کاربر: بروکر انتخاب نشده؛ دمو روی MetaQuotes-Demo (تأیید نمادها لازم)؛ جزئیات: platform/BROKER_SHORTLIST.md
   recommendation: "MT5 (دمو) برای داده/اجرا؛ MT4 فقط در صورت نیاز به ACD دوره"
-  broker: null
+  broker: "cTrader demo (Open API) — هر بروکر cTrader؛ انتخاب موقت، قابل‌تغییر"   # docs: platform/BROKER_DECISION.md
+  fallback: "MetaQuotes-Demo (MT5؛ پایتون رسمی فقط ویندوز)"
   account_type: demo
   vpn_required_note: "برای بروکرهای خارجی معمولاً لازم است؛ مسئولیت قانونی با کاربر"
 

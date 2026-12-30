@@ -80,6 +80,12 @@ class Guard(unittest.TestCase):
         self.assertFalse(self.chk(s=state(equity=1800, day_start_equity=1800))["allowed"])
     def test_drawdown_block(self):
         self.assertFalse(self.chk(s=state(equity=1700, day_start_equity=1700, week_start_equity=1700, peak_equity=2000))["allowed"])
+    def test_lifetime_block_at_20(self):
+        r = self.chk(s=state(equity=1600, day_start_equity=1600, week_start_equity=1600, peak_equity=1600, initial_equity=2000))
+        self.assertTrue(any("کل دوران" in x for x in r["violations"]))
+    def test_lifetime_ok_and_missing_initial_warns(self):
+        r = self.chk(s=state(initial_equity=2000)); self.assertFalse(any("کل دوران" in x for x in r["violations"]))
+        self.assertTrue(any("initial_equity" in x for x in self.chk()["warnings"]))
     def test_total_risk_warning(self):
         r = self.chk(s=state(open_positions=[{"risk_pct": 1.0}])); self.assertTrue(any("2.00" in x for x in r["warnings"]))
     def test_mode_is_signal_only(self):

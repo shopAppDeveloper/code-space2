@@ -162,6 +162,11 @@ def pre_trade_check(trade: dict, state: dict, cfg: dict, today: dt.date | None =
         v.append(f"سقف ضرر هفتگی {lim['weekly_pct']}٪ رسیده")
     if None not in (eq, pk) and (pk - eq) / pk * 100 >= lim["drawdown_pct"]:
         v.append(f"دراودان {lim['drawdown_pct']}٪ رسیده")
+    i0 = state.get("initial_equity"); cap = lim.get("lifetime_loss_pct")
+    if cap is not None:
+        if i0 is None: w.append("initial_equity (سرمایه‌ی اولیه) داده نشده؛ سقف ۲۰٪ کل دوران بررسی نشد")
+        elif eq is not None and (i0 - eq) / i0 * 100 >= cap:
+            v.append(f"سقف ضرر کل دوران معامله‌گری {cap}٪ از سرمایه‌ی اولیه رسیده؛ توقف کامل و بازنگری")
     total = sum(p.get("risk_pct", 0) for p in state.get("open_positions", [])) + (rp or 0)
     if total > 0: w.append(f"ریسک کل باز پس از این معامله (همه‌ی نمادها): {total:.2f}٪")
     mode = cfg.get("run", {}).get("mode")

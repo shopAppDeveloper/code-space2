@@ -17,8 +17,12 @@ class Tools(unittest.TestCase):
         self.assertEqual(r["score"], 85.0); self.assertEqual(r["class"], "ideal"); self.assertEqual(r["risk_pct"], 1.5)
     def test_check(self):
         tr = dict(symbol="XAUUSD", direction="buy", entry=1900, stop=1898, tp1=1904, risk_pct=1, counter_trend=False, journal_row_ready=True, news_blackout=False)
-        st = dict(equity=2000, day_start_equity=2000, week_start_equity=2000, peak_equity=2000, open_positions=[])
+        st = dict(equity=2000, initial_equity=2000, day_start_equity=2000, week_start_equity=2000, peak_equity=2000, open_positions=[])
         self.assertTrue(T.handle("check_trade", dict(trade=tr, state=st, today="2026-12-30"))["allowed"])
+    def test_calc_cap(self):
+        self.assertFalse(T.handle("calc_position", dict(symbol="XAUUSD", balance=1000, risk_pct=50, entry=2000, stop=1997))["ok"])
+    def test_check_empty_denied(self):
+        r = T.handle("check_trade", dict(trade={}, state={})); self.assertFalse(r["allowed"])
     def test_schema_is_json(self):
         json.dumps(T.TOOLS); self.assertEqual({t["name"] for t in T.TOOLS}, set(T.FUNCS))
 

@@ -14,7 +14,7 @@ def cfg():
 
 def calc_position(a: dict) -> dict:
     spec = R.spec_for(cfg(), a["symbol"], a.get("broker"))
-    r = R.position_size(a["balance"], a["risk_pct"], a["entry"], a["stop"], spec)
+    r = R.position_size(a["balance"], a["risk_pct"], a["entry"], a["stop"], spec, cap_pct=cfg()["risk"]["absolute_cap_pct"])
     r["symbol"] = a["symbol"]
     if not spec.verified: r["warning"] = "مشخصات نماد از بروکر تأیید نشده؛ لات را قبل از استفاده با Symbol Specification بروکر چک کن"
     return r
@@ -50,7 +50,7 @@ TOOLS = [
      "input_schema": {"type": "object", "required": ["flags"], "properties": {"flags": {"type": "object"}}}},
     {"name": "check_trade", "description": "نگهبان سخت پیش از هر ورود. اگر allowed=false سفارش/سیگنال ورود نده و violations را بگو.",
      "input_schema": {"type": "object", "required": ["trade", "state"],
-                      "properties": {"trade": {"type": "object", "description": "symbol, direction(buy|sell), entry, stop, tp1, risk_pct, counter_trend, journal_row_ready, news_blackout"},
+                      "properties": {"trade": {"type": "object", "description": "symbol, direction(buy|sell), entry, stop, tp1, risk_pct, counter_trend, journal_row_ready, news_blackout (همه اجباری؛ بولی)، plan_class اختیاری (high_risk|normal|ideal)"},
                                      "state": {"type": "object", "description": "equity, day_start_equity, week_start_equity, peak_equity, open_positions[{risk_pct}]"},
                                      "today": {"type": "string", "description": "YYYY-MM-DD (اختیاری)"}}}},
 ]

@@ -9,6 +9,7 @@
 نیاز: PyYAML (فقط برای load_config)."""
 from __future__ import annotations
 import datetime as dt
+import math
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_FLOOR
 from pathlib import Path
@@ -90,8 +91,12 @@ def _floor_to(x: Decimal, step: Decimal) -> Decimal:
     return (x / step).to_integral_value(rounding=ROUND_FLOOR) * step
 
 
-def position_size(balance: float, risk_pct: float, entry: float, stop: float, spec: SymbolSpec) -> dict:
+def position_size(balance: float, risk_pct: float, entry: float, stop: float, spec: SymbolSpec, cap_pct: float | None = None) -> dict:
     """لات = (balance × risk%) ÷ (contract_size × فاصله‌ی استاپ به قیمت). گرد به پایین به مضرب lot_step."""
+    for name, x in (("balance", balance), ("risk_pct", risk_pct), ("entry", entry), ("stop", stop)):
+        if not _num(x): return {"ok": False, "reason": f"ورودی نامعتبر: {name}", "lot": 0.0}
+    if cap_pct is not None and risk_pct > cap_pct:
+        return {"ok": False, "reason": f"ریسک {risk_pct}٪ بیشتر از سقف مطلق {cap_pct}٪", "lot": 0.0}
     d = abs(Decimal(str(entry)) - Decimal(str(stop)))
     if d == 0:
         return {"ok": False, "reason": "فاصله‌ی استاپ صفر است", "lot": 0.0}
@@ -128,50 +133,74 @@ def in_first_year(cfg: dict, today: dt.date | None = None) -> bool:
     return (today.year - start.year) * 12 + (today.month - start.month) < e["counter_trend_ban_months"]
 
 
+def _num(x, positive=True):
+    """عدد متناهی (و مثبت)؛ bool و NaN/inf نامعتبرند."""
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x): return False
+    return x > 0 if positive else True
+
+
 def pre_trade_check(trade: dict, state: dict, cfg: dict, today: dt.date | None = None) -> dict:
-    """نگهبان سخت. trade: symbol,direction('buy'|'sell'),entry,stop,tp1,risk_pct,counter_trend,journal_row_ready,news_blackout.
-    state: equity, day_start_equity, week_start_equity, peak_equity, open_positions[{risk_pct}]
-    خروجی: allowed (فقط اگر هیچ violation نباشد)، violations، warnings."""
+    """نگهبان سخت و بسته‌به‌خطا (fail-closed): هر فیلد غایب/نامعتبر = رد.
+    trade: symbol,direction('buy'|'sell'),entry,stop,tp1,risk_pct,counter_trend,journal_row_ready,news_blackout, [plan_class]
+    state: equity,initial_equity,day_start_equity,week_start_equity,peak_equity, open_positions[{risk_pct}]"""
     r = cfg["risk"]; lim = r["limits"]; v, w = [], []
-    e, s, t1, dirn = trade.get("entry"), trade.get("stop"), trade.get("tp1"), trade.get("direction")
-    if s is None: v.append("استاپ ندارد (B-02: همیشه استاپ)")
-    elif e is not None and ((dirn == "buy" and s >= e) or (dirn == "sell" and s <= e)):
-        v.append("استاپ سمت اشتباه است")
-    if t1 is None: v.append("TP1 تعریف نشده؛ RR قابل‌محاسبه نیست")
-    elif s is not None and rr(e, s, t1) < r["min_rr_tp1"]:
+    trade = trade if isinstance(trade, dict) else {}; state = state if isinstance(state, dict) else {}
+    mode = cfg.get("run", {}).get("mode")
+    out = lambda: {"allowed": not v, "violations": v, "warnings": w, "mode": mode,
+                   "note": "demo_signal: فقط سیگنال؛ سفارشی ثبت نمی‌شود" if mode == "demo_signal" else None}
+    # --- اعتبارسنجی ورودی ---
+    if not isinstance(trade.get("symbol"), str) or not trade.get("symbol"): v.append("ورودی نامعتبر: symbol")
+    dirn = trade.get("direction")
+    if dirn not in ("buy", "sell"): v.append("ورودی نامعتبر: direction باید دقیقاً buy یا sell باشد")
+    for k in ("entry", "stop", "tp1", "risk_pct"):
+        if not _num(trade.get(k)): v.append(f"ورودی نامعتبر یا غایب (عدد متناهی مثبت لازم): {k}")
+    for k in ("counter_trend", "news_blackout", "journal_row_ready"):
+        if not isinstance(trade.get(k), bool): v.append(f"ورودی نامعتبر یا غایب (بولی لازم): {k}")
+    for k in ("equity", "initial_equity", "day_start_equity", "week_start_equity", "peak_equity"):
+        if not _num(state.get(k)): v.append(f"state نامعتبر یا غایب: {k}")
+    ops = state.get("open_positions")
+    if not isinstance(ops, list): v.append("state نامعتبر یا غایب: open_positions")
+    elif any(not isinstance(p, dict) or not _num(p.get("risk_pct"), positive=False) or p["risk_pct"] < 0 for p in ops):
+        v.append("پوزیشن باز بدون risk_pct معتبر")
+    if v: return out()          # با ورودی ناقص ادامه نمی‌دهیم
+    e, s, t1, rp = trade["entry"], trade["stop"], trade["tp1"], trade["risk_pct"]
+    # --- هندسه ---
+    if dirn == "buy" and not (s < e < t1): v.append("هندسه‌ی خرید نادرست: باید stop < entry < tp1")
+    if dirn == "sell" and not (t1 < e < s): v.append("هندسه‌ی فروش نادرست: باید tp1 < entry < stop")
+    if not v and rr(e, s, t1) < r["min_rr_tp1"]:
         v.append(f"RR تا TP1 = {rr(e, s, t1):.2f} کمتر از حداقل {r['min_rr_tp1']}")
-    rp = trade.get("risk_pct")
-    if rp is None: v.append("درصد ریسک مشخص نیست")
-    elif rp > r["absolute_cap_pct"]: v.append(f"ریسک {rp}٪ بیشتر از سقف مطلق {r['absolute_cap_pct']}٪")
+    # --- سقف ریسک ---
+    cap = r["absolute_cap_pct"]
+    pc = trade.get("plan_class")
+    if pc is not None:
+        if pc not in r["position_risk_pct"]: v.append(f"plan_class نامعتبر: {pc}")
+        else: cap = min(cap, class_risk_pct(pc, cfg))
+    if trade["counter_trend"]: cap = min(cap, r["position_risk_pct"]["high_risk"])   # خلاف روند ≤ ۰٫۵٪ (رول‌بوک B2)
+    if rp > cap: v.append(f"ریسک {rp}٪ بیشتر از سقف مجاز {cap}٪")
     first_year = in_first_year(cfg, today)
     max_open = cfg["experience"]["max_open_positions_year_one"] if first_year else r["max_open_positions"]
-    if len(state.get("open_positions", [])) >= max_open:
-        v.append(f"تعداد پوزیشن باز به سقف {max_open} رسیده")
-    if first_year and trade.get("counter_trend"):
-        v.append("سال اول: معامله‌ی خلاف روند ممنوع (RULEBOOK_E ردیف ۱)")
-    if cfg.get("journal", {}).get("required") and not trade.get("journal_row_ready"):
+    if len(ops) >= max_open: v.append(f"تعداد پوزیشن باز به سقف {max_open} رسیده")
+    if first_year and trade["counter_trend"]: v.append("سال اول: معامله‌ی خلاف روند ممنوع (RULEBOOK_E ردیف ۱)")
+    if cfg.get("journal", {}).get("required") and not trade["journal_row_ready"]:
         v.append("ردیف ژورنال پیش از ورود پر نشده")
-    if trade.get("news_blackout"):
-        v.append("در بازه‌ی خبر/تغییر سشن (A-31)")
-    eq, d0, w0, pk = (state.get(k) for k in ("equity", "day_start_equity", "week_start_equity", "peak_equity"))
-    if None not in (eq, d0):
-        loss = (d0 - eq) / d0 * 100
-        if loss >= lim["daily_pct"]: v.append(f"سقف قطعی ضرر روزانه {lim['daily_pct']}٪ رسیده ({loss:.2f}٪)")
-        elif loss >= lim.get("daily_warn_pct", 4): w.append(f"هشدار توقف: ضرر روزانه {loss:.2f}٪ (از {lim.get('daily_warn_pct', 4)}٪ پای سیستم نمان)")
-    if None not in (eq, w0) and (w0 - eq) / w0 * 100 >= lim["weekly_pct"]:
-        v.append(f"سقف ضرر هفتگی {lim['weekly_pct']}٪ رسیده")
-    if None not in (eq, pk) and (pk - eq) / pk * 100 >= lim["drawdown_pct"]:
-        v.append(f"دراودان {lim['drawdown_pct']}٪ رسیده")
-    i0 = state.get("initial_equity"); cap = lim.get("lifetime_loss_pct")
-    if cap is not None:
-        if i0 is None: w.append("initial_equity (سرمایه‌ی اولیه) داده نشده؛ سقف ۲۰٪ کل دوران بررسی نشد")
-        elif eq is not None and (i0 - eq) / i0 * 100 >= cap:
-            v.append(f"سقف ضرر کل دوران معامله‌گری {cap}٪ از سرمایه‌ی اولیه رسیده؛ توقف کامل و بازنگری")
-    total = sum(p.get("risk_pct", 0) for p in state.get("open_positions", [])) + (rp or 0)
-    if total > 0: w.append(f"ریسک کل باز پس از این معامله (همه‌ی نمادها): {total:.2f}٪")
-    mode = cfg.get("run", {}).get("mode")
-    return {"allowed": not v, "violations": v, "warnings": w, "mode": mode,
-            "note": "demo_signal: فقط سیگنال؛ سفارشی ثبت نمی‌شود" if mode == "demo_signal" else None}
+    if trade["news_blackout"]: v.append("در بازه‌ی خبر/تغییر سشن (A-31)")
+    # --- سقف‌های حساب ---
+    eq, i0, d0, w0, pk = (state[k] for k in ("equity", "initial_equity", "day_start_equity", "week_start_equity", "peak_equity"))
+    loss = (d0 - eq) / d0 * 100
+    if loss >= lim["daily_pct"]: v.append(f"سقف قطعی ضرر روزانه {lim['daily_pct']}٪ رسیده ({loss:.2f}٪)")
+    elif loss >= lim.get("daily_warn_pct", 4): w.append(f"هشدار توقف: ضرر روزانه {loss:.2f}٪ (از {lim.get('daily_warn_pct', 4)}٪ پای سیستم نمان)")
+    if (w0 - eq) / w0 * 100 >= lim["weekly_pct"]: v.append(f"سقف ضرر هفتگی {lim['weekly_pct']}٪ رسیده")
+    if (pk - eq) / pk * 100 >= lim["drawdown_pct"]: v.append(f"دراودان {lim['drawdown_pct']}٪ رسیده")
+    lt = lim.get("lifetime_loss_pct")
+    if lt is not None and (i0 - eq) / i0 * 100 >= lt:
+        v.append(f"سقف ضرر کل دوران معامله‌گری {lt}٪ از سرمایه‌ی اولیه رسیده؛ توقف کامل و بازنگری")
+    # D-20: ریسک باز + تازه ≤ باقی‌مانده‌ی سقف روزانه (برابری مجاز)
+    open_risk = sum(p["risk_pct"] for p in ops); total = open_risk + rp
+    remaining = lim["daily_pct"] - max(0.0, loss)
+    if total > remaining + 1e-9:
+        v.append(f"ریسک باز + تازه ({total:.2f}٪) بیشتر از باقی‌مانده‌ی سقف روزانه ({remaining:.2f}٪) (D-20)")
+    w.append(f"ریسک کل باز پس از این معامله (همه‌ی نمادها): {total:.2f}٪")
+    return out()
 
 
 if __name__ == "__main__":

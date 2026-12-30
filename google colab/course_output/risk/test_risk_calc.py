@@ -11,7 +11,7 @@ def trade(**k):
     t.update(k); return t
 
 def state(**k):
-    s = dict(equity=2000, day_start_equity=2000, week_start_equity=2000, peak_equity=2000, open_positions=[])
+    s = dict(equity=2000, initial_equity=2000, day_start_equity=2000, week_start_equity=2000, peak_equity=2000, open_positions=[])
     s.update(k); return s
 
 class Size(unittest.TestCase):
@@ -48,7 +48,7 @@ class Plan(unittest.TestCase):
         self.assertEqual([R.class_risk_pct(c, CFG) for c in ("high_risk", "normal", "ideal")], [0.5, 1.0, 1.5])
 
 class Guard(unittest.TestCase):
-    def chk(self, t=None, s=None, cfg=CFG): return R.pre_trade_check(t or trade(), s or state(), cfg, TODAY)
+    def chk(self, t=None, s=None, cfg=CFG): return R.pre_trade_check(trade() if t is None else t, state() if s is None else s, cfg, TODAY)
     def test_ok(self):
         r = self.chk(); self.assertTrue(r["allowed"], r)
     def test_no_stop(self):
@@ -67,7 +67,7 @@ class Guard(unittest.TestCase):
         self.assertFalse(self.chk(trade(counter_trend=True))["allowed"])
     def test_counter_trend_after_year(self):
         c = copy.deepcopy(CFG); c["experience"].update(status="started", trading_start_date="2025-01-01")
-        self.assertTrue(R.pre_trade_check(trade(counter_trend=True), state(), c, TODAY)["allowed"])
+        self.assertTrue(R.pre_trade_check(trade(counter_trend=True, risk_pct=0.5), state(), c, TODAY)["allowed"])
     def test_journal_required(self):
         self.assertFalse(self.chk(trade(journal_row_ready=False))["allowed"])
     def test_news(self):
@@ -85,7 +85,40 @@ class Guard(unittest.TestCase):
         self.assertTrue(any("کل دوران" in x for x in r["violations"]))
     def test_lifetime_ok_and_missing_initial_warns(self):
         r = self.chk(s=state(initial_equity=2000)); self.assertFalse(any("کل دوران" in x for x in r["violations"]))
-        self.assertTrue(any("initial_equity" in x for x in self.chk()["warnings"]))
+        s = state(); del s["initial_equity"]
+        self.assertFalse(self.chk(s=s)["allowed"])
+    # ---- fail-closed (REVIEW_RISK P1..P10) ----
+    def deny(self, t=None, s=None, frag=None):
+        r = self.chk(t, s); self.assertFalse(r["allowed"], r)
+        if frag: self.assertTrue(any(frag in x for x in r["violations"]), r)
+    def drop(self, d, *ks): return {k: v for k, v in d.items() if k not in ks}
+    def test_P1_tp_wrong_side(self):
+        self.deny(trade(tp1=1896.0), frag="هندسه"); self.deny(trade(direction="sell", entry=1900.0, stop=1902.0, tp1=1904.0), frag="هندسه")
+    def test_P2_empty_state(self): self.deny(s={}); self.deny(s={"open_positions": []})
+    def test_P3_missing_day_start(self): self.deny(s=self.drop(state(equity=1400), "day_start_equity"), frag="day_start_equity")
+    def test_P4_no_direction(self): self.deny(self.drop(trade(stop=1902.0), "direction"), frag="direction")
+    def test_P5_uppercase_direction(self): self.deny(trade(direction="BUY"), frag="direction")
+    def test_P6_negative_or_zero_risk(self):
+        self.deny(trade(risk_pct=-1)); self.deny(trade(risk_pct=0))
+    def test_P7_counter_trend_missing_or_over_half(self):
+        self.deny(self.drop(trade(risk_pct=2.0), "counter_trend"), frag="counter_trend")
+        c = copy.deepcopy(CFG); c["experience"].update(status="started", trading_start_date="2025-01-01")
+        self.assertFalse(R.pre_trade_check(trade(counter_trend=True, risk_pct=1.0), state(), c, TODAY)["allowed"])
+    def test_P8_news_missing(self): self.deny(self.drop(trade(), "news_blackout"), frag="news_blackout")
+    def test_journal_missing(self): self.deny(self.drop(trade(), "journal_row_ready"))
+    def test_nan_inf_bool(self):
+        self.deny(trade(entry=float("nan"))); self.deny(trade(tp1=float("inf"))); self.deny(trade(risk_pct=True))
+    def test_P9_open_plus_new_over_remaining_daily(self):
+        self.deny(s=state(equity=1902), frag="D-20")                              # ضرر ۴٫۹٪ + ریسک ۱٪
+        self.assertTrue(self.chk(trade(risk_pct=1.0), state(equity=1920))["allowed"])   # برابری مجاز
+        self.deny(s=state(open_positions=[{"risk_pct": 4.5}]), frag="D-20")
+        self.deny(s=state(open_positions=[{}]))
+    def test_plan_class_caps_risk(self):
+        self.deny(trade(risk_pct=1.5, plan_class="normal"), frag="سقف مجاز")
+        self.assertTrue(self.chk(trade(risk_pct=1.0, plan_class="normal"))["allowed"])
+    def test_P10_position_size_cap(self):
+        self.assertFalse(R.position_size(1000, 50, 2000, 1997, XAU, cap_pct=2.0)["ok"])
+        self.assertFalse(R.position_size(1000, -1, 2000, 1997, XAU, cap_pct=2.0)["ok"])
     def test_total_risk_warning(self):
         r = self.chk(s=state(open_positions=[{"risk_pct": 1.0}])); self.assertTrue(any("2.00" in x for x in r["warnings"]))
     def test_mode_is_signal_only(self):

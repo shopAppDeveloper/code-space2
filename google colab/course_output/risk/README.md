@@ -18,3 +18,6 @@
 ## لایه‌ی ابزار (`tools.py`)
 اسکیمای function-calling (`tools.TOOLS`) و اجراکننده‌ی `tools.handle(name, args)` برای سه ابزار: `calc_position`، `score_plan`، `check_trade`. خروجی dict/JSON؛ خطا به‌شکل `{"error": ...}`. سفارشی ثبت نمی‌کند. تست: `python -m unittest test_tools`.
 اتصال به دستیار = یک خط در پرامپت («لات و اجازه‌ی ورود فقط از این ابزارها؛ از حافظه نگو») که باید با تأیید کاربر در `assistant/` اضافه شود.
+
+## fail-closed (۳۰ دسامبر، پاسخ به `docs/REVIEW_RISK.md`)
+هر فیلد غایب/نامعتبر در `trade` یا `state` = `allowed=false` با دلیل (بولی‌ها اجباری؛ direction فقط `buy|sell`؛ عددها متناهی و مثبت؛ `initial_equity` اجباری). هندسه‌ی معامله، سقف ریسک (کلاس پلن؛ خلاف روند ≤۰٫۵٪؛ مطلق ۲٪)، D-20 (ریسک باز+تازه ≤ باقی‌مانده‌ی سقف ۵٪ روزانه) و سقف `position_size(cap_pct)` اعمال می‌شوند. بازتولید: `python3 docs/probe_risk.py`.

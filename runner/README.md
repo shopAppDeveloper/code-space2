@@ -14,7 +14,7 @@ python -m unittest runner.test_runner
 ## تنظیم
 - cTrader (دمو): متغیرهای محیطی `CTRADER_CLIENT_ID`، `CTRADER_CLIENT_SECRET`، `CTRADER_ACCESS_TOKEN`، `CTRADER_ACCOUNT_ID`. در ریپو یا چت نگذارید.
 - `~/.fenefx/news.json`: `{"covered_until": "2027-01-08T23:59:00Z", "events": ["2027-01-08T13:30:00Z"]}`. بدون آن یا کهنه بودن = خاموشی کامل.
-- CSV آزمایشی: ستون‌های `time,open,high,low,close` (ISO، UTC) یا خروجی MT5 (زمان سرور را UTC فرض می‌کند).
+- CSV آزمایشی: ستون‌های `time,open,high,low,close` (ISO، UTC) خروجی `dukascopy-node` (`timestamp`)، یا خروجی MT5 (زمان سرور را UTC فرض می‌کند).
 
 ## محدودیت‌ها
 - اتصال cTrader و دستور OpenCode (و کلیدهای `permission` در `opencode.json`) **روی سرویس واقعی آزموده نشده‌اند**. پیش از استفاده بررسی شوند.

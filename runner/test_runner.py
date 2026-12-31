@@ -80,4 +80,13 @@ class T(unittest.TestCase):
             with self.assertRaises(PermissionError): b._call(order_type, {})
         self.assertFalse({m["payloadType"] for m in sent} & {2106, 2108, 2109, 2110, 2111})
 
+    def test_replay_csv_formats(self):
+        from broker.replay import ReplayBroker
+        p = Path(tempfile.mkdtemp()) / "a.csv"
+        for text in ("timestamp,open,high,low,close\n1800000000000,1,2,0.5,1.5\n",
+                     "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\n2027.01.15\t08:00:00\t1\t2\t0.5\t1.5\n"):
+            p.write_text(text)
+            t, v = ReplayBroker(p).candles("XAUUSD", "M15", 1)[0]
+            self.assertEqual((t.year, v), (2027, (1.0, 2.0, 0.5, 1.5)))
+
 if __name__ == "__main__": unittest.main()

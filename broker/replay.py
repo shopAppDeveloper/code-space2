@@ -13,8 +13,11 @@ class ReplayBroker:
         out = []
         for row in csv.DictReader(text.splitlines(), delimiter=delim):
             r = {k.strip("<> ").lower(): v for k, v in row.items()}
-            stamp = f"{r['date']} {r['time']}" if "date" in r else r["time"]
-            t = dt.datetime.fromisoformat(stamp.replace(".", "-"))
+            if "timestamp" in r and r["timestamp"].isdigit():      # dukascopy-node: میلی‌ثانیه‌ی UTC
+                t = dt.datetime.fromtimestamp(int(r["timestamp"]) / 1000, dt.timezone.utc)
+            else:
+                stamp = f"{r['date']} {r['time']}" if "date" in r else r["time"]
+                t = dt.datetime.fromisoformat(stamp.replace(".", "-"))
             out.append((t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc),
                         tuple(float(r[k]) for k in ("open", "high", "low", "close"))))
         return out[-n:]

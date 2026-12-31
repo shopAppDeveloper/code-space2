@@ -8,6 +8,14 @@ python -m runner.runner --broker ctrader --symbol XAUUSD --tf M15 --home ~/.fene
 python -m unittest runner.test_runner
 ```
 
+## متاتریدر ۵ (ویندوز)
+ترمینال باز و لاگین به حساب **دمو** باشد (برای فقط‌خواندن بهتر است با رمز Investor وارد شوید). رمز در کد یا ریپو لازم نیست.
+```
+python -m runner.runner --broker mt5 --symbol XAUUSD --tf M15
+python -m runner.scan --broker mt5
+```
+`news.example.json` را به `~/.fenefx/news.json` کپی کنید و خبرهای مهم هفته را با `covered_until` درست وارد کنید.
+
 ## ترتیب تصمیم
 کندل بسته‌شده → `engine` (شکست سه‌شرطی) → لات → محافظ ریسک → **فقط در صورت قبولی** وتوی مدل (`opencode run`) → ژورنال.
 

@@ -109,7 +109,7 @@ def step(broker, cfg, symbol, tf, home, veto, now=None):
 
 def main(argv=None):
     a = argparse.ArgumentParser()
-    a.add_argument("--broker", choices=["ctrader", "replay"], required=True)
+    a.add_argument("--broker", choices=["mt5", "ctrader", "replay"], required=True)
     a.add_argument("--csv"); a.add_argument("--account"); a.add_argument("--symbol", default="XAUUSD")
     a.add_argument("--tf", default="M15", choices=list(TF_MINUTES)); a.add_argument("--home", default="~/.fenefx")
     a.add_argument("--model"); a.add_argument("--once", action="store_true")
@@ -119,7 +119,10 @@ def main(argv=None):
     veto = lambda s: opencode_veto(s, str(Path(x.home) / "agent"), x.model)
     while True:
         try:
-            if x.broker == "ctrader":
+            if x.broker == "mt5":
+                from broker.mt5 import MT5Broker
+                broker, now = MT5Broker(), None
+            elif x.broker == "ctrader":
                 from broker.ctrader import CTraderBroker
                 broker, now = CTraderBroker(), None
             else:

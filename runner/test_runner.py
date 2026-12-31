@@ -89,4 +89,31 @@ class T(unittest.TestCase):
             t, v = ReplayBroker(p).candles("XAUUSD", "M15", 1)[0]
             self.assertEqual((t.year, v), (2027, (1.0, 2.0, 0.5, 1.5)))
 
+    def test_mt5_read_only_demo_only(self):
+        import time
+        from types import SimpleNamespace as NS
+        from broker.mt5 import MT5Broker
+        class Fake5:
+            ACCOUNT_TRADE_MODE_DEMO, TIMEFRAME_M15, mode, positions = 0, 15, 0, ()
+            def initialize(s): return True
+            def account_info(s): return NS(trade_mode=s.mode, balance=100.0, equity=100.0, currency="USD")
+            def symbol_select(s, *a): return True
+            def symbol_info_tick(s, n): return NS(time=time.time() + 7200)
+            def copy_rates_from_pos(s, *a): return [dict(time=1800007200, open=1, high=2, low=0, close=1)]
+            def positions_get(s): return s.positions
+            def orders_get(s): return ()
+            def last_error(s): return 0
+            def order_send(s, *a): raise AssertionError("سفارش ممنوع")
+        f = Fake5(); b = MT5Broker(f, env={})
+        self.assertEqual(b.candles("XAUUSD", "M15", 1)[0][0].timestamp(), 1800000000)
+        self.assertEqual(b.account().positions, ())
+        f.positions = None
+        with self.assertRaises(RuntimeError): b.account()
+        f.mode = 2
+        with self.assertRaises(PermissionError): MT5Broker(f, env={})
+
+    def test_scan_runs(self):
+        from runner.scan import scan
+        self.assertTrue(list(scan(Fake().candles("XAUUSD", "M15", 999))))
+
 if __name__ == "__main__": unittest.main()

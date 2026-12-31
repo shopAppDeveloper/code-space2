@@ -1,0 +1,6 @@
+Name: akhi Aki
+Server: MetaQuotes-Demo
+Type: Forex Hedged USD
+Login: 117815972
+Password: CzP@5gIg
+Investor: @r8bEjDf

@@ -1,6 +1,6 @@
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "google colab/course_output/risk"))
 import tools, risk_calc as R
-T=dict(symbol="XAUUSD",direction="buy",entry=2000,stop=1997,tp1=2004,risk_pct=0.5,counter_trend=False,journal_row_ready=True,news_blackout=False)
+T=dict(symbol="XAUUSD",direction="buy",entry=2000,stop=1997,tp1=2004,risk_pct=0.5,counter_trend=False,journal_row_ready=True,news_blackout=False, plan_class="ideal")
 S=dict(equity=1000,day_start_equity=1000,week_start_equity=1000,peak_equity=1000,initial_equity=1000,open_positions=[])
 def run(label,trade=T,state=S):
     r=tools.handle("check_trade",{"trade":trade,"state":state})

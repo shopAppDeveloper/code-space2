@@ -2,3 +2,6 @@ pyyaml
 websockets>=12
 tzdata
 MetaTrader5; sys_platform == "win32"
+
+# git -c credential.helper= push https://shopAppDeveloper:TOKEN@github.com/shopAppDeveloper/code-space2.git HEAD:main   
+

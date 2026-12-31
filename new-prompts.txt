@@ -1,0 +1,263 @@
+    کاری کن که کد بتونه مستقل از برنامه دسکتاپ عمل کنه  
+
+چون با خطای زیر روبرو میشه : 
+
+$ python -m runner.runner --broker mt5 --symbol XAUUSD --tf M15
+{"status": "error", "type": "RuntimeError", "detail": "اتصال به MT5 نشد: (-6, 'Terminal: Authorization failed')"}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "E:\prjects\usual projects\shopAppDeveloper\code-space2\runner\runner.py", line 139, in <module>
+    if __name__ == "__main__": main()
+                               ~~~~^^
+  File "E:\prjects\usual projects\shopAppDeveloper\code-space2\runner\runner.py", line 137, in main
+    time.sleep(sec - time.time() % sec + 5)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+
+
+
+
+===================================================================================================================================
+
+این هم چت من با یک مدل هوش مصنوعی دیگه هست بخونش و ببین چی میگه : 
+
+
+
+از تو میخوام که معماری و روش اجرای آن را کامل نقد کنی . از تو میخوام که نقد های منصفانه و فنی انجام بدهی . درصورتی که از موضوعی به یک دلیل نقد کردی ، پیشنهاد جایگزین هم ارائه کنی و دلیل نقد خودت رو هم توضیح بدی . می خوام که خروجی تو برای مدل های هوش مصنوعی هم بهینه باشه که به مدل هوش مصنوعی خودم بدم .
+
+این نقد فنی، منصفانه و ساختاریافته بر اساس بررسی عمیق تمام فایل‌های معماری (ARCHITECTURE.md، LOCAL_RUN_ARCHITECTURE.md، MULTI_AGENT_DESIGN.md)، کدهای هسته (engine/، broker/، risk/) و مستندات تصمیم‌گیری (DECISIONS.md، SESSIONS.md) تدوین شده است.
+ساختار این گزارش به گونه‌ای طراحی شده که هم برای شما کاملاً خوانا باشد و هم به عنوان سند بازبینی معماری (Architecture Review Artifact) مستقیماً قابل تزریق به پرامپت مدل‌های هوش مصنوعی (مانند Claude یا OpenCode) برای بازنویسی و ارتقای کد باشد.
+
+بخش اول: نقاط قوت کلیدی معماری (مواردی که باید حفظ شوند)
+
+1. جداسازی تصمیم‌گیری احتمالی از اجرای قطعی (Deterministic Guardrail): سپردن تحلیل به LLM و واگذاری محاسبه حجم (position_size) و مجوز ورود (pre_trade_check) به کد قطعی با رویکرد Fail-Closed، هوشمندانه ترین بخش این معماری است که ریسک توهم (Hallucination) مدل را در مدیریت سرمایه به صفر می‌رساند.
+2. حذف نگاه به آینده (Zero Lookahead Bias) در engine/: محاسبه پیوت‌ها بر اساس تغییر فاز MACD و ثبت confirmed_at در engine/definitions.py تضمین می‌کند که در بک‌تست و اجرای زنده، سیگنالی بر اساس داده‌های آینده تولید نشود.
+3. اتصال ایزوله و فقط‌خواندنی (broker/ctrader.py): استفاده از frozenset برای لیست سفید پیام‌های مجاز (READ_ONLY) و مسدود کردن فیزیکی متدهای ارسال سفارش در لایه بروکر، امنیت بالایی در فاز دمو ایجاد می‌کند.
+
+بخش دوم: نقدهای فنی، ریشه‌یابی و راه‌حل‌های جایگزین
+
+
+۱. شکاف بین داده خام و ورودی نگهبان ریسک (Trust Boundary Vulnerability)
+
+• نقد فنی: در risk_calc.py، پارامترهای حیاتی مثل counter_trend، news_blackout و journal_row_ready به صورت bool از ورودی trade خوانده می‌شوند. در معماری فعلی (LOCAL_RUN_ARCHITECTURE.md)، مدل زبانی خروجی تحلیل را تولید می‌کند و این فلگ‌ها را پر می‌کند. مدل می‌تواند به اشتباه یک معامله خلاف روند را counter_trend: false گزارش دهد و قفل «ممنوعیت خلاف روند در سال اول» را دور بزند.
+• دلیل نقد: مدل زبانی نباید تعیین‌کننده وضعیت‌های کنترلی (State/Flags) برای نگهبان امنیتی خودش باشد؛ این نقض اصل جداسازی وظایف است.
+• پیشنهاد جایگزین: ساخت یک لایه میانی قطعی به نام ContextBuilder در runner/ که قبل از فراخوانی check_trade، موارد زیر را مستقیماً از منابع واقعی استخراج و تزریق کند (و ورودی مدل را در این فیلدها نادیده بگیرد):
+	• counter_trend: محاسبه از خروجی engine.trend() در تایم‌فریم ساختار (مثلاً H1/M30) در مقایسه با direction پیشنهادی مدل.
+	• news_blackout: خواندن از یک فایل کش محلی تقویم اقتصادی (مثلاً JSON هفتگی از ForexFactory) و مقایسه با ساعت سیستم.
+	• journal_row_ready: فراخوانی خودکار journal_tools توسط runner و پاس دادن True تنها پس از دریافت تاییدیه نوشتن در دیسک.
+
+۲. محدودیت شدید engine/definitions.py در مدل‌سازی قوانین دوره (Rule-Engine Gap)
+
+• نقد فنی: موتور engine/definitions.py بسیار مینیمال است و فقط پیوت‌های MACD، روند کلی (بر اساس ۲ سقف و ۲ کف آخر)، شکست ۳ شرطی و یک تعریف غیررسمی از is_spike را پیاده‌سازی کرده است. مفاهیم کلیدی رول‌بوک مثل اردر بلاک (OB با ۵ شرط)، ناحیه رنج (کف/سقف/میانه)، واگرایی (RD/HD) و برآیند ۳ کندل آخر D/4H در کد وجود ندارند.
+• دلیل نقد: طبق LOCAL_RUN_ARCHITECTURE.md، مدل متنی فعلی (DeepSeek) تصویر چارت را نمی‌بیند و فقط به خروجی JSON این engine متکی است. وقتی engine اطلاعاتی از OB یا مرزهای رنج تولید نمی‌کند، مدل متنی عملاً کور است و مجبور به حدس زدن یا رد کردن تمام موقعیت‌ها می‌شود.
+• پیشنهاد جایگزین:
+	• ارتقای engine/ به تولیدکننده ساختار (Structural Feature Extractor): افزودن توابع قطعی برای تشخیص محدوده رنج (کف و سقف آخرین گام ماژور و محاسبه ناحیه ممنوعه میانی مثلاً ۴۰٪ تا ۶۰٪ رنج)، شناسایی آخرین گره مینور (OB خام بر اساس آخرین کندل مخالف قبل از BOS) و محاسبه واگرایی ساده هیستوگرام MACD روی پیوت‌های هم‌جنس.
+	• معماری هیبرید (متن + تصویر در نقاط ماشه): برای صرفه‌جویی در هزینه و سقف API مدل‌های تصویری، runner در هر کندل M5 فقط engine (کد خالص، هزینه صفر) را اجرا کند. تنها زمانی که قیمت وارد یک ناحیه استاتیک یا مرز رنج شد، تصویر چارت رندر شده (با mplfinance) به یک مدل Vision (مثل Gemini Flash) ارسال شود.
+
+۳. ناپایداری اتصال WebSocket و فقدان مدیریت چرخه حیات در broker/ctrader.py
+
+• نقد فنی: در ctrader.py، اتصال websockets.sync.client در __init__ باز می‌شود و در متد _call یک حلقه for _ in range(50) برای خواندن پیام‌ها وجود دارد، اما هیچ مکانیزمی برای ارسال پیام‌های Heartbeat (پینگ دوره‌ای سرور cTrader)، مدیریت قطع ارتباط (ConnectionClosed) و تلاش مجدد (Reconnect) دیده نمی‌شود. همچنین اگر سرور پیامی غیرمرتبط (مثل رویدادهای اسپات/تیک) بفرستد، حلقه ۵۰ تایی ممکن است قبل از رسیدن پاسخ اصلی منقضی شود.
+• دلیل نقد: سرورهای cTrader Open API در صورت عدم دریافت Heartbeat (معمولاً هر ۱۰ تا ۲۵ ثانیه) یا عدم پاسخ به پینگ سرور، اتصال را می‌بندند. در اجرای مداوم (--loop)، این کد پس از چند دقیقه کرش خواهد کرد.
+• پیشنهاد جایگزین:
+	• افزودن یک الگوی Lazy Reconnect / Context Manager در CTraderBroker که در صورت بسته بودن سوکت یا خطای شبکه، احراز هویت (APP_AUTH و ACC_AUTH) را مجدداً انجام دهد.
+	• پاسخ‌دهی خودکار به پیام Heartbeat سرور (payloadType == 51) در داخل حلقه دریافت _call بدون کم کردن از شمارنده تلاش‌ها.
+
+۴. ناهماهنگی منطقی بین in_first_year و قوانین چندتایم‌فریمی در risk_calc.py
+
+• نقد فنی: تابع in_first_year در risk_calc.py به صورت دودویی (True/False) عمل می‌کند و در سال اول هر معامله با counter_trend=True را مسدود می‌کند. اما طبق رول‌بوک (A-A7 و E2#1)، معامله خلاف روند در سال اول فقط در انتهای روند (EOW) ممنوع است، در حالی که شکست رنج یا معاملات در تایم‌فریم پایین هم‌جهت با اصلاح (EOC) تعریف متفاوتی دارند. همچنین محاسبه ماه در in_first_year به صورت (today.year - start.year) * 12 + (today.month - start.month) نوشته شده که روز ماه را نادیده می‌گیرد (مثلاً از ۲۸ دسامبر تا ۱ دسامبر سال بعد را ۱۱ ماه حساب می‌کند، اما از ۲۸ دسامبر تا ۱ ژانویه سال بعد را ۱ ماه کامل!).
+• دلیل نقد: محاسبه اشتباه تاریخ باعث می‌شود محدودیت‌های محافظتی زودتر یا دیرتر از موعد برداشته شوند.
+• پیشنهاد جایگزین: استفاده از اختلاف روز دقیق (today - start).days < 365 برای سال اول و (today - start).days < 180 برای قفل ۶ ماهه خروج بدون استاپ.
+
+۵. پیچیدگی زودهنگام در طرح چندایجنتی (MULTI_AGENT_DESIGN.md)
+
+• نقد فنی: طرح استفاده از چندین ایجنت (هر دوره یک ایجنت) + مناظره + داور، در حالی که هنوز پایپ‌لاین تک‌ایجنتی روی حساب دمو با داده زنده تست نشده، یک مهندسی بیش از حد (Over-engineering) است.
+• دلیل نقد: همان‌طور که در خود سند اشاره شده، خطاهای مدل‌های زبانی همبستگی بالایی دارند و مناظره بین مدل‌ها هزینه توکن را ۳ تا ۵ برابر می‌کند بدون اینکه تضمین آماری برای بهبود وین‌ریت روی داده‌های مالی پرنویز داشته باشد.
+• پیشنهاد جایگزین: توقف کامل فاز چندایجنتی تا زمان ثبت حداقل ۱۰۰ معامله دمو با معماری تک‌ایجنتی (runner فعلی) و دستیابی به وین‌ریت پایدار در journal/trades.csv.
+
+۶. پراکندگی فایل‌ها و ریسک عدم همگام‌سازی دانش (Single Source of Truth)
+
+• نقد فنی: فایل‌های رول‌بوک در دو مسیر google colab/course_output/rulebook/ و assistant/knowledge/ به صورت کپی دستی نگهداری می‌شوند (assistant/README.md). همچنین وجود فایل‌های باینری .rar و فایل‌های تست (*_TEST*) در شاخه main حجم ریپو را سنگین و نگهداری آن را مستعد خطا کرده است.
+• دلیل نقد: تغییر یک عدد در رول‌بوک اصلی و فراموشی کپی کردن آن به assistant/knowledge/ باعث می‌شود رفتار دستیار با مستندات تناقض پیدا کند.
+• پیشنهاد جایگزین: حذف فیزیکی پوشه کپی‌شده assistant/knowledge/ و استفاده از Symbolic Link (Symlink) در گیت یا ارجاع مستقیم کد runner/ و rag/ به مسیر مرجع google colab/course_output/rulebook/.
+
+بخش سوم: خلاصه دستورات بهینه‌شده برای مدل هوش مصنوعی شما (AI-Ready Spec)
+
+می‌توانید بلوک زیر را کپی کرده و مستقیماً به مدل برنامه‌نویس خود (مثل OpenCode یا Claude) بدهید تا اصلاحات را اعمال کند:
+markdown
+# ARCHITECTURAL REFACTORING & HARDENING DIRECTIVE
+
+Review the findings below and apply the required changes to the codebase (`broker/`, `engine/`, `risk/`, `runner/`):
+
+## 1. Enforce Trust Boundary in `runner/` (Deterministic Context Injection)
+- **Constraint:** The LLM must NEVER supply security/state flags to `risk/tools.py:check_trade`.
+- **Action:** Create `runner/context.py`. Before calling `check_trade`, compute and inject:
+  - `counter_trend`: Derive deterministically by comparing `engine.definitions.trend()` on the structural timeframe (H1/M30) against the LLM's proposed `direction`.
+  - `news_blackout`: Check current UTC time against a local economic calendar JSON cache (±10 min window for High/Medium impact events).
+  - `journal_row_ready`: Programmatically append the pending signal to `journal/trades.csv` via `journal_tools.py` first, then set this flag to `True`.
+
+## 2. Harden `broker/ctrader.py` Connection Lifecycle
+- **Issue:** No heartbeat handling or auto-reconnect on socket drop.
+- **Action:** 
+  - Inside `_call()`, intercept `payloadType == 51` (Heartbeat), respond immediately if required, and do NOT decrement the retry loop counter.
+  - Wrap WebSocket calls in a reconnect handler that re-executes `APP_AUTH` (2100) and `ACC_AUTH` (2102) on `websockets.exceptions.ConnectionClosed`.
+
+## 3. Fix Date Math in `risk/risk_calc.py`
+- **Issue:** `in_first_year()` uses `(today.year - start.year) * 12 + (today.month - start.month)`, ignoring day-of-month boundaries.
+- **Action:** Replace month-diff arithmetic with exact day delta: `(today - start).days < 365`.
+
+## 4. Expand `engine/definitions.py` for Text-Only LLM Support
+- **Issue:** Text-only LLMs lack visual context for Range boundaries and Order Blocks (OB).
+- **Action:** Add deterministic functions to `engine/definitions.py`:
+  - `range_bounds(candles, pivots)`: Return `(range_low, range_high, mid_zone_low, mid_zone_high)` based on the last major swing, flagging the 40%-60% zone as `forbidden_mid_range`.
+  - `detect_unmitigated_ob(candles, pivots)`: Identify the last opposing candle before a confirmed BOS/spike that has not been retested.
+
+## 5. Single Source of Truth for Knowledge Base
+- **Action:** Remove duplicate files in `assistant/knowledge/` and point all loaders directly to `google colab/course_output/rulebook/` (or use a relative symlink) to eliminate sync drift.
+Use code with caution.
+اگر مایل هستید، می‌توانیم همین الان یکی از موارد بالا را با هم پیاده‌سازی کنیم؛ مثلاً:
+نوشتن کد کامل ماژول runner/context.py برای پر کردن خودکار و ضدجعل ورودی‌های نگهبان ریسکارتقای broker/ctrader.py برای مدیریت قطع اتصال و Heartbeatافزودن توابع تشخیص ناحیه ممنوعه رنج و OB به engine/definitions.py
+AI responses may include mistakes. Learn more
+
+یک ساختار پوشه مناسب برای فهم انسان و هوش مصنوعی و منتبق با پروژه من پیشنهاد بده که ساختار به آن تغییر کند .
+
+ساختار فعلی ریپوزیتوری شما به دلیل رشد ارگانیک بین Google Colab و محیط محلی، دچار چندپارگی، تکرار فایل‌ها (مثل کپی بودن رول‌بوک در دو جا) و اختلاط داده‌های خام با کدهای اجرایی شده است. برای اینکه هم شما (انسان) به سرعت پروژه را مدیریت کنید و هم مدل‌های هوش مصنوعی (Agents/LLMs) بدون سردرگمی و مصرف توکن اضافه، با یک نگاه کل معماری را درک کنند، باید از الگوی استاندارد جداسازی دغدغه‌ها (Separation of Concerns) استفاده کنید.
+
+۱. درخت ساختار پوشه‌ی پیشنهادی (AI & Human-Friendly)
+
+text
+fenefx-trading-agent/
+├── README.md                      # نقشه راه پروژه و دستورالعمل اجرای سریع
+├── pyproject.toml                 # تنظیمات پکیج، وابستگی‌ها و ابزارهای تست (جایگزین requirements.txt ساده)
+├── .env.example                   # الگوی متغیرهای محیطی (بدون کلید واقعی)
+├── .gitignore                     # نادیده گرفتن .env، لاگ‌ها و فایل‌های موقت
+│
+├── config/                        # [تنظیمات مرکزی - Single Source of Truth]
+│   ├── trading_config.yaml        # (نام جدید assistant_config.yaml) پارامترهای ریسک، سشن و نمادها
+│   └── broker_specs.json          # مشخصات تاییدشده‌ی قراردادها (XAUUSD, BTCUSD) از cTrader
+│
+├── src/                           # [هسته‌ی کدهای اجرایی - تفکیک کامل از داده‌ها]
+│   ├── broker/                    # اتصال فقط‌خواندنی به بروکرها
+│   │   ├── base.py
+│   │   ├── ctrader.py
+│   │   └── replay.py
+│   ├── engine/                    # محاسبات قطعی تکنیکال (پیوت، روند، OB، رنج)
+│   │   └── definitions.py
+│   ├── risk/                      # نگهبان سخت ریسک و محاسبه لات (Fail-Closed)
+│   │   ├── calculator.py          # (همان risk_calc.py)
+│   │   └── tools.py               # اسکیمای ابزارها برای LLM
+│   ├── rag/                       # موتور بازیابی دانش (BM25 + Vector Search)
+│   │   ├── retriever.py           # (ترکیب hybrid.py و assistant_search.py)
+│   │   └── indexer.py             # اسکریپت ساخت ایندکس
+│   └── runner/                    # ارکستراتور اصلی (حلقه اجرا، ContextBuilder، فراخوانی مدل)
+│       ├── main.py                # نقطه ورود (--once / --loop)
+│       ├── context.py             # [جدید] تزریق قطعی state، خبر و counter_trend
+│       └── llm_client.py          # رابط ارتباط با مدل (OpenCode / Gemini / Ollama)
+│
+├── knowledge/                     # [پایگاه دانش تمیز و یکپارچه - حذف کپی‌های تکراری]
+│   ├── prompts/
+│   │   └── system_v1.md           # پرامپت سیستم دستیار
+│   ├── rulebook/                  # مرجع اصلی و واحد قوانین (A, B, D, E, F)
+│   │   ├── A_structure_entry.md
+│   │   ├── B_risk_exit.md
+│   │   ├── D_conflicts.md
+│   │   ├── E_handouts.md
+│   │   └── F_visual.md
+│   ├── rag_index/                 # خروجی بردارهای آماده (emb.npy, meta.jsonl)
+│   └── reference/                 # منابع پشتیبان و پردازش‌شده (خلاصه جلسات، واژه‌نامه، اکسل پلن)
+│       ├── summaries/             # 01.md .. 32.md
+│       ├── frame_captions/        # کپشن‌های فریم‌ها
+│       ├── glossary.md
+│       └── trading_plan_spec.md
+│
+├── data/                          # [داده‌های عملیاتی و ژورنال]
+│   ├── journal/
+│   │   ├── trades.csv             # لاگ معاملات و سیگنال‌ها
+│   │   ├── weekly_review.md
+│   │   └── lessons.md
+│   └── cache/                     # کش تقویم اقتصادی (اخبار) و داده‌های موقت کندل
+│
+├── tests/                         # [تمام تست‌ها در یک مکان استاندارد برای pytest]
+│   ├── unit/
+│   │   ├── test_definitions.py
+│   │   ├── test_risk.py
+│   │   ├── test_tools.py
+│   │   └── test_runner.py
+│   ├── integration/
+│   │   └── probe_risk.py
+│   └── evaluation/                # آزمون‌های ارزیابی هوش مصنوعی
+│       ├── golden_questions.md
+│       ├── chart_tests.md
+│       └── results/
+│
+├── pipelines/                     # [اسکریپت‌های آفلاین ساخت دانش - خارج از مسیر اجرای ترید]
+│   └── colab/
+│       ├── transcribe.ipynb
+│       ├── frames_dense.ipynb
+│       └── rag_hybrid.ipynb
+│
+└── docs/                          # [مستندات معماری و هماهنگی نشست‌ها]
+    ├── ARCHITECTURE.md
+    ├── DECISIONS.md
+    ├── SESSIONS.md
+    └── HANDOFF.md
+Use code with caution.
+
+۲. چرا این ساختار برای انسان و هوش مصنوعی بهینه‌تر است؟
+
+
+تغییر کلیدی	مشکل در ساختار فعلی	مزیت در ساختار جدید (برای انسان و AI)
+۱. ایجاد پوشه‌ی src/ بدون فاصله در نام پوشه‌ها	وجود پوشه‌ای با نام google colab (دارای فاصله) و پخش بودن کدها در ریشه و زیرپوشه‌های تو در تو، ایمپورت کردن ماژول‌ها (sys.path.insert) را در پایتون سخت و شکننده کرده بود.	تمام کدهای پایتون زیر src/ قرار می‌گیرند. با نصب استاندارد (pip install -e .)، تمام ماژول‌ها از هر جایی بدون دستکاری sys.path قابل ایمپورت هستند.
+۲. حذف کپی‌های تکراری در knowledge/	فایل‌های رول‌بوک هم در assistant/knowledge/ بودند و هم در google colab/course_output/rulebook/. این کار باعث پراکندگی کانتکست (Context Pollution) برای مدل‌های AI می‌شد.	یک منبع حقیقت واحد (Single Source of Truth). مدل هوش مصنوعی دقیقاً می‌داند قوانین قطعی در knowledge/rulebook/ و منابع کمکی در knowledge/reference/ هستند.
+۳. حذف یا انتقال فایل‌های حجیم و باینری (.rar, متن‌های خام تکراری)	وجود test.rar، tttt.rar و ده‌ها فایل *_TEST* و رونویسی‌های خام در ریشه، ابزارهایی مثل Gitingest یا RAG را پر از نویز می‌کرد.	فایل‌های خام و تستی در .gitignore یا یک ریپوی آرشیو جدا نگه داشته می‌شوند تا حجم ریپو سبک بماند و AI فقط کد و دانش تمیز را ببیند.
+۴. تجمیع تمام تست‌ها در tests/	تست‌ها بین assistant/tests/، engine/، docs/probe_*.py و google colab/.../risk/ پخش شده بودند.	با یک دستور ساده (pytest) کل سیستم (از محاسبات ریسک تا موتور تحلیل) در چند ثانیه تست می‌شود.
+۵. جداسازی data/journal/ از کد	ژورنال معاملات در اعماق پوشه google colab/course_output/journal/ مدفون شده بود.	دسترسی سریع شما برای بررسی هفتگی trades.csv و نوشتن خودکار توسط runner/ بدون درگیر شدن با پوشه‌های آموزشی.
+
+
+۳. دستورالعمل مهاجرت برای هوش مصنوعی (AI Migration Script Prompt)
+
+اگر می‌خواهید مدل برنامه‌نویس خودتان (مثلاً OpenCode یا Claude Code) به صورت خودکار فایل‌ها را جابه‌جا کند، لینک‌های ایمپورت را اصلاح کند و تست‌ها را اجرا نماید، این دستور را به او بدهید:
+markdown
+# REPOSITORY RESTRUCTURING DIRECTIVE
+
+Refactor the repository directory layout into a clean, modular Python package structure (`src/`, `config/`, `knowledge/`, `data/`, `tests/`, `pipelines/`, `docs/`):
+
+1. **Create Target Directories:**
+   - `config/`, `src/{broker,engine,risk,rag,runner}`, `knowledge/{prompts,rulebook,rag_index,reference}`, `data/{journal,cache}`, `tests/{unit,integration,evaluation}`, `pipelines/colab`.
+
+2. **Move & Deduplicate Files (Preserve Git History via `git mv`):**
+   - Move `google colab/course_output/config/assistant_config.yaml` -> `config/trading_config.yaml`.
+   - Move `broker/*.py` -> `src/broker/`.
+   - Move `engine/definitions.py` -> `src/engine/definitions.py`.
+   - Move `google colab/course_output/risk/{risk_calc.py,tools.py}` -> `src/risk/{calculator.py,tools.py}`.
+   - Move `google colab/course_output/rag/{hybrid.py,assistant_search.py}` -> `src/rag/`.
+   - Move `runner/*.py` -> `src/runner/`.
+   - Move `assistant/SYSTEM_PROMPT_v1.md` -> `knowledge/prompts/system_v1.md`.
+   - Move `google colab/course_output/rulebook/*` -> `knowledge/rulebook/` and DELETE the duplicate `assistant/knowledge/` folder.
+   - Move `google colab/course_output/{summaries,frames_dense/captions,GLOSSARY_corrections.md,plan/PLAN_SPEC.md}` -> `knowledge/reference/`.
+   - Move `google colab/course_output/journal/*` -> `data/journal/`.
+   - Move all `test_*.py` and `docs/probe_*.py` -> `tests/unit/` and `tests/integration/`.
+   - Move `assistant/tests/*` and `google colab/course_output/tests/*` -> `tests/evaluation/`.
+   - Move `google colab/*.ipynb` -> `pipelines/colab/`.
+   - Delete `*.rar` and `*_TEST*` artifacts after confirming with the user.
+
+3. **Update Imports & Config Paths:**
+   - Create a minimal `pyproject.toml` defining `src` as the package root.
+   - Remove all `sys.path.insert(...)` hacks across the codebase and replace them with clean package imports (e.g., `from src.risk import calculator`).
+   - Update `CONFIG_PATH` in `src/risk/calculator.py` to point to `config/trading_config.yaml`.
+
+4. **Verify:**
+   - Run `pytest` to ensure all existing 58+ unit tests pass under the new structure.
+Use code with caution.
+اگر مایل هستید، می‌توانیم همین الان:
+• فایل pyproject.toml و اسکریپت جابه‌جایی خودکار فایل‌ها (migrate.py) را بنویسیم تا با یک کلیک ساختار جدید ساخته شود
+• یا با توجه به این ساختار جدید، ابتدا نسخه ارتقایافته‌ی src/engine/definitions.py را طراحی کنیم
+
+
+
+
+
+
+
+

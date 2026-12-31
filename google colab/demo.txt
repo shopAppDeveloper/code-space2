@@ -4,3 +4,8 @@ Type: Forex Hedged USD
 Login: 117815972
 Password: CzP@5gIg
 Investor: @r8bEjDf
+
+new account : 
+
+Login:   Parsa321456
+Password:  5KTHxhjc

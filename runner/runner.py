@@ -109,10 +109,11 @@ def step(broker, cfg, symbol, tf, home, veto, now=None):
 
 def main(argv=None):
     a = argparse.ArgumentParser()
-    a.add_argument("--broker", choices=["mt5", "ctrader", "replay"], required=True)
+    a.add_argument("--broker", choices=["mt5", "ctrader", "replay", "feed"], required=True)
     a.add_argument("--csv"); a.add_argument("--account"); a.add_argument("--symbol", default="XAUUSD")
     a.add_argument("--tf", default="M15", choices=list(TF_MINUTES)); a.add_argument("--home", default="~/.fenefx")
     a.add_argument("--model"); a.add_argument("--once", action="store_true")
+    a.add_argument("--source", default="twelvedata", choices=["twelvedata", "yahoo"])
     x = a.parse_args(argv)
     cfg = R.load_config()
     if cfg["run"]["mode"] != "demo_signal": sys.exit("فقط حالت demo_signal پشتیبانی می‌شود")
@@ -122,6 +123,9 @@ def main(argv=None):
             if x.broker == "mt5":
                 from broker.mt5 import MT5Broker
                 broker, now = MT5Broker(), None
+            elif x.broker == "feed":
+                from broker.feed import FeedBroker
+                broker, now = FeedBroker(x.source, x.home), None
             elif x.broker == "ctrader":
                 from broker.ctrader import CTraderBroker
                 broker, now = CTraderBroker(), None

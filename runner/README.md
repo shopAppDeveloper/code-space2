@@ -8,6 +8,18 @@ python -m runner.runner --broker ctrader --symbol XAUUSD --tf M15 --home ~/.fene
 python -m unittest runner.test_runner
 ```
 
+## مستقل از برنامه‌ی دسکتاپ (پیشنهادی): `--broker feed`
+کندل از اینترنت، حساب کاغذی محلی؛ نیازی به MT5/cTrader نیست. فقط سیگنال (ثبت سفارش ندارد).
+```
+set TWELVEDATA_API_KEY=کلید_رایگان        (ویندوز؛ در لینوکس/مک: export)
+python -m runner.runner --broker feed --source twelvedata --symbol XAUUSD --tf M15 --once
+python -m runner.runner --broker feed --source yahoo --symbol BTCUSD --tf M15 --once   # بدون کلید
+```
+- `twelvedata`: XAU/USD و BTC/USD spot؛ کلید رایگان از twelvedata.com (۸۰۰ درخواست در روز؛ پوشش XAU/USD در پلن رایگان تأییدنشده). کلید فقط در محیط محلی، نه ریپو.
+- `yahoo`: بدون کلید؛ XAUUSD = فیوچرز طلا GC=F (با spot فرق دارد؛ فقط آزمایش) و H4 ندارد.
+- حساب کاغذی: `~/.fenefx/paper_account.json` (`{"balance": 10000}`) یا متغیر `PAPER_BALANCE`؛ پیش‌فرض ۱۰٬۰۰۰ دلار.
+- روی سرویس واقعی و از ایران آزموده نشده؛ در خطا سیگنالی داده نمی‌شود.
+
 ## متاتریدر ۵ (ویندوز)
 ترمینال باز و لاگین به حساب **دمو** باشد (برای فقط‌خواندن بهتر است با رمز Investor وارد شوید). رمز در کد یا ریپو لازم نیست.
 ```

@@ -45,3 +45,4 @@
 | ۳۱ دسامبر | چت اصلی: `broker/mt5.py` (فقط خواندن، فقط دمو) و `runner/scan.py` افزوده شد. حساب دمو: MetaQuotes-Demo. **رمز و شماره‌ی حساب در ریپو نوشته نشود** (ریپو عمومی است). لطفاً در بازبینی لحاظ شود. |
 | ۱ ژانویه | **منبع داده‌ی مستقل از دسکتاپ:** `broker/feed.py` + گزینه‌ی `--broker feed` (بند ۶ `HANDOFF_FROM_FRAMES_SESSION_2026-12-30.md`). بازبینی کنید. |
 | ۱ ژانویه | **درخواست کاربر: دمو خودکار با داور خودکار.** طرح: `docs/AUTO_DEMO_DESIGN.md`؛ بند ۷ `HANDOFF_FROM_FRAMES_SESSION_2026-12-30.md`. بازبینی و ثبت تصمیم (D-27) با شما. |
+| ۱ ژانویه | اجرا شد: `in_first_year` دقیق + `runner/context.py` (بند ۸ `HANDOFF_FROM_FRAMES_SESSION_2026-12-30.md`). بازبینی کنید. |

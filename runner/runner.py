@@ -10,6 +10,7 @@ import definitions as E
 import risk_calc as R
 from broker.base import TF_MINUTES
 from runner.model import opencode_veto
+from runner.context import build_state, build_trade, write_pending
 
 UTC, STOP_PIPS, PLAN_CLASS = dt.timezone.utc, 3, "high_risk"   # محافظه‌کارانه: همیشه ۰٫۵٪
 
@@ -89,12 +90,10 @@ def step(broker, cfg, symbol, tf, home, veto, now=None):
     size = R.position_size(acc.balance, risk, setup["entry"], setup["stop"], spec, cap_pct=cfg["risk"]["absolute_cap_pct"])
     minutes = next(x for x in cfg["symbols"] if x["name"] == symbol)["news_blackout_min"]
     journal = home / "journal.jsonl"
+    ready = write_pending(journal, {"time": now.isoformat(), "candle": stamp, "symbol": symbol, "tf": tf, "setup": setup})
     with journal.open("a", encoding="utf-8") as f:
-        trade = {"symbol": symbol, **{k: setup[k] for k in ("direction", "entry", "stop", "tp1", "counter_trend")},
-                 "risk_pct": risk, "plan_class": PLAN_CLASS, "journal_row_ready": f.writable(),
-                 "news_blackout": news_blackout(home / "news.json", now, minutes)}
-        state = {**{k: st[k] for k in ("initial_equity", "day_start_equity", "week_start_equity", "peak_equity")},
-                 "equity": acc.equity, "open_positions": open_risk(acc, acc.equity)}
+        trade = build_trade(symbol, setup, risk, PLAN_CLASS, ready, news_blackout(home / "news.json", now, minutes))
+        state = build_state(st, acc.equity, open_risk(acc, acc.equity))
         guard = R.pre_trade_check(trade, state, cfg, now.astimezone(ZoneInfo("Asia/Tehran")).date())
         row = {"time": now.isoformat(), "candle": stamp, "setup": setup, "lot": size.get("lot"),
                "spec_verified": spec.verified, "violations": guard["violations"], "warnings": guard["warnings"]}

@@ -134,7 +134,8 @@ def in_first_year(cfg: dict, today: dt.date | None = None) -> bool:
     start = e["trading_start_date"]
     start = start if isinstance(start, dt.date) else dt.date.fromisoformat(str(start))
     today = today or dt.date.today()
-    return (today.year - start.year) * 12 + (today.month - start.month) < e["counter_trend_ban_months"]
+    months = (today.year - start.year) * 12 + (today.month - start.month) - (1 if today.day < start.day else 0)   # ماه کامل (روز ماه لحاظ می‌شود)
+    return months < e["counter_trend_ban_months"]
 
 
 def _num(x, positive=True):

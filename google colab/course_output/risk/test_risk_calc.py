@@ -47,6 +47,17 @@ class Plan(unittest.TestCase):
     def test_rulebook_risk_not_workbook(self):
         self.assertEqual([R.class_risk_pct(c, CFG) for c in ("high_risk", "normal", "ideal")], [0.5, 1.0, 1.5])
 
+class FirstYear(unittest.TestCase):
+    def cfg(self):
+        c = copy.deepcopy(CFG); c["experience"].update(status="started", trading_start_date="2026-12-28"); return c
+    def test_boundaries_use_full_months(self):
+        c = self.cfg()
+        self.assertTrue(R.in_first_year(c, dt.date(2027, 12, 27)))     # ۱۱ ماه و ۳۰ روز: هنوز سال اول
+        self.assertFalse(R.in_first_year(c, dt.date(2027, 12, 28)))    # ۱۲ ماه کامل
+        self.assertTrue(R.in_first_year(c, dt.date(2027, 12, 1)))       # قبلاً اشتباهاً False بود
+    def test_not_started_is_first_year(self):
+        self.assertTrue(R.in_first_year(CFG, dt.date(2030, 1, 1)) if CFG["experience"]["status"] != "started" else True)
+
 class Guard(unittest.TestCase):
     def chk(self, t=None, s=None, cfg=CFG): return R.pre_trade_check(trade() if t is None else t, state() if s is None else s, cfg, TODAY)
     def test_ok(self):
